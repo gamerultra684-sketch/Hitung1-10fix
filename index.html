@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f6f7fb" />
-  <meta name="description" content="Aplikasi latihan berhitung 1–10 dengan kursus bertahap dan mode acak cepat." />
+  <meta name="description" content="Aplikasi latihan berhitung dengan materi bertahap dan latihan acak yang dapat dikonfigurasi." />
   <title>NUMI — Latihan Berhitung</title>
   <style>
     :root {
@@ -256,13 +256,540 @@
       .equation { gap: 9px; font-size: 39px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+    /* NUMI visual direction: a contemporary printed practice workbook. */
+    :root {
+      --bg: #f2f0e8;
+      --surface: #fbfaf6;
+      --surface-soft: #e9e6dc;
+      --text: #202923;
+      --muted: #70766f;
+      --line: #d8d5ca;
+      --primary: #245746;
+      --primary-dark: #183e32;
+      --primary-soft: #e4ebe5;
+      --mint: #e4ebe5;
+      --mint-text: #245746;
+      --yellow: #f1ead9;
+      --yellow-text: #82622b;
+      --red-soft: #f4e6e1;
+      --red: #a34835;
+      --shadow: 4px 5px 0 rgba(32, 41, 35, .055);
+      --radius: 4px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: -0.01em;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .app { width: min(1120px, calc(100% - 48px)); padding: 22px 0 40px; }
+    .topbar {
+      min-height: 61px;
+      margin-bottom: 34px;
+      padding: 0 0 15px;
+      border-bottom: 1px solid #c9c7bc;
+      gap: 26px;
+    }
+    .brand { gap: 10px; font-size: 18px; font-weight: 850; letter-spacing: .12em; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 2px;
+      color: #f8f6ef; background: var(--primary); box-shadow: none;
+      font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 700;
+      letter-spacing: -.08em;
+    }
+    .brand-mark svg { display: none; }
+    .nav { gap: 21px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .nav-btn {
+      position: relative; padding: 9px 1px 11px; border-radius: 0;
+      color: #737970; font-size: 12px; font-weight: 700; transition: color .15s;
+    }
+    .nav-btn:hover { color: var(--text); background: transparent; }
+    .nav-btn.active { color: var(--primary); background: transparent; }
+    .nav-btn.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -16px; height: 2px; background: var(--primary); }
+    .top-right { gap: 14px; }
+    .streak-pill {
+      gap: 8px; padding: 5px 0; border: 0; border-radius: 0;
+      background: transparent; color: var(--text); font-size: 12px;
+    }
+    .streak-label { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .11em; }
+    .streak-pill strong { font-family: Georgia, "Times New Roman", serif; font-size: 18px; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 2px; color: var(--muted); background: transparent; }
+    .icon-btn:hover { color: var(--primary); border-color: var(--primary); background: transparent; }
+
+    .view { animation: appear .18s ease-out; }
+    @keyframes appear { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+    .hero {
+      grid-template-columns: 1.12fr .88fr; gap: 28px; min-height: 290px;
+      padding: 37px 42px; border: 1px solid #c9c7bc; border-left: 5px solid var(--primary);
+      border-radius: 3px; color: var(--text); background: #e8e5da; box-shadow: none;
+    }
+    .hero::before, .hero::after { display: none; }
+    .hero-copy, .hero-art { z-index: auto; }
+    .eyebrow {
+      gap: 0; margin-bottom: 20px; color: var(--primary);
+      font-size: 9px; font-weight: 850; letter-spacing: .16em;
+    }
+    .eyebrow-rule { display: inline-block; width: 30px; height: 1px; margin: 0 10px 3px; background: #9ca89e; }
+    .hero h1 {
+      max-width: 520px; font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 4.1vw, 49px); font-weight: 500; line-height: 1.04;
+      letter-spacing: -.045em;
+    }
+    .hero p { max-width: 430px; margin: 15px 0 23px; color: #5f665f; font-size: 13px; line-height: 1.75; }
+    .hero-actions { gap: 8px; }
+    .btn {
+      min-height: 42px; gap: 8px; padding: 0 16px; border-radius: 3px;
+      font-size: 12px; font-weight: 750; transition: background .15s, color .15s, border-color .15s;
+    }
+    .btn:hover { transform: none; }
+    .btn-white { color: #f8f6ef; background: var(--primary); box-shadow: none; }
+    .btn-white:hover { background: var(--primary-dark); }
+    .btn-ghost { border: 1px solid #aeb3a8; color: var(--text); background: transparent; }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary); background: transparent; }
+    .btn-primary { color: #f8f6ef; background: var(--primary); box-shadow: none; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-soft { color: var(--primary); background: #e4ebe5; }
+    .btn-outline { color: var(--text); border: 1px solid #cfcec4; background: transparent; }
+    .hero-art { min-height: 190px; display: grid; place-items: center; }
+    .practice-sheet {
+      width: min(270px, 100%); min-height: 218px; padding: 17px 20px 13px;
+      border: 1px solid #d0cbbb; background: #fbfaf5; color: var(--text);
+      box-shadow: 5px 6px 0 rgba(53, 61, 51, .09); transform: rotate(1.5deg);
+    }
+    .sheet-head, .sheet-foot { display: flex; justify-content: space-between; gap: 10px; color: #7b8178; font-size: 8px; font-weight: 800; letter-spacing: .13em; }
+    .sheet-head { padding-bottom: 10px; border-bottom: 1px solid #dedacf; }
+    .sheet-caption { margin-top: 19px; color: #81867e; font-size: 8px; font-weight: 800; letter-spacing: .15em; }
+    .sheet-problem { display: flex; align-items: center; justify-content: center; gap: 21px; margin: 7px 0 11px; font-family: Georgia, "Times New Roman", serif; font-size: 56px; line-height: 1.1; }
+    .sheet-problem i { color: var(--primary); font-size: 35px; font-style: normal; }
+    .sheet-divider { height: 1px; background: #c9c6ba; }
+    .sheet-result { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px 11px; }
+    .sheet-result span { color: #81867e; font-size: 8px; font-weight: 800; letter-spacing: .15em; }
+    .sheet-result strong { color: var(--primary); font-family: Georgia, "Times New Roman", serif; font-size: 32px; font-weight: 500; }
+    .sheet-foot { padding-top: 9px; border-top: 1px solid #dedacf; }
+
+    .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 0; margin: 24px 0 38px; border-top: 1px solid #c9c7bc; border-bottom: 1px solid #c9c7bc; }
+    .stat-card {
+      display: block; min-height: 104px; padding: 13px 15px 13px 17px;
+      border: 0; border-right: 1px solid #d8d5ca; border-radius: 0; background: transparent;
+    }
+    .stat-card:first-child { padding-left: 0; }
+    .stat-card:last-child { border-right: 0; }
+    .stat-icon { display: block; width: auto; height: auto; margin-bottom: 12px; padding: 0; border-radius: 0; color: #7d837a; background: transparent; font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+    .stat-number { font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 500; letter-spacing: -.04em; }
+    .stat-label { margin-top: 3px; color: #747a72; font-size: 10px; font-weight: 600; }
+    .section-head { align-items: end; margin-bottom: 13px; }
+    .section-head h2 { font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 500; letter-spacing: -.03em; }
+    .section-head p { color: #747a72; font-size: 11px; }
+    .text-link { color: var(--primary); font-size: 11px; }
+    .text-link:hover { color: var(--primary-dark); }
+    .content-grid { grid-template-columns: 1.55fr .82fr; gap: 23px; }
+    .panel { border: 1px solid #d6d3c8; border-radius: 3px; background: #fbfaf6; }
+    .courses-panel { padding: 15px; }
+    .course-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    .course-card {
+      min-height: 112px; padding: 12px 10px 10px; border: 1px solid #dedbd1;
+      border-radius: 2px; background: #fbfaf6; transition: border-color .14s, background .14s;
+    }
+    .course-card:hover { border-color: var(--primary); background: #f3f5ef; transform: none; box-shadow: none; }
+    .course-card.completed { border-color: #9aafa1; background: #f1f5f0; }
+    .course-number { width: auto; height: auto; display: block; border-radius: 0; color: var(--primary); background: transparent; font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-weight: 500; line-height: 1; }
+    .course-card.completed .course-number { color: var(--primary); background: transparent; }
+    .course-status { color: #899087; font-size: 11px; }
+    .course-name { margin-top: 12px; font-size: 11px; font-weight: 800; }
+    .course-sub { margin-top: 3px; color: #7b8179; font-size: 9px; }
+    .mini-track { height: 2px; margin-top: 9px; border-radius: 0; background: #e5e2d8; }
+    .mini-track span { border-radius: 0; background: var(--primary); }
+    .course-card.completed .mini-track span { background: var(--primary); }
+    .side-stack { gap: 10px; }
+    .quick-panel { padding: 19px 19px 18px; border-color: #244b3d; color: #f5f3eb; background: #244b3d; }
+    .quick-panel h3 { display: flex; align-items: center; justify-content: space-between; font-family: Georgia, "Times New Roman", serif; font-size: 21px; font-weight: 500; letter-spacing: -.02em; }
+    .quick-index { color: #b8c9bc; font-family: inherit; font-size: 10px; letter-spacing: .1em; }
+    .quick-panel > p { margin: 8px 0 16px; color: #d0d9d0; font-size: 11px; line-height: 1.65; }
+    .duration-picker { gap: 5px; margin-bottom: 11px; }
+    .duration-btn { min-height: 35px; border-color: #567364; border-radius: 2px; color: #d2ddd3; background: transparent; font-size: 10px; }
+    .duration-btn:hover { border-color: #dce6dc; }
+    .duration-btn.active { border-color: #f1f0e8; color: #244b3d; background: #f1f0e8; }
+    .quick-panel .btn-primary { width: 100%; justify-content: space-between; color: #244b3d; background: #f1f0e8; }
+    .quick-panel .btn-primary:hover { color: #1c3d31; background: white; }
+    .tip-panel { display: grid; grid-template-columns: 67px 1fr; gap: 10px; padding: 15px 0 0; border: 0; border-top: 1px solid #c9c7bc; border-radius: 0; background: transparent; }
+    .tip-index { color: var(--primary); font-size: 8px; font-weight: 850; letter-spacing: .12em; }
+    .tip-panel strong { font-size: 11px; }
+    .tip-panel p { margin: 4px 0 0; color: #747a72; font-size: 10px; line-height: 1.6; }
+
+    .page-title { margin: 3px 0 21px; }
+    .page-title h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 35px; font-weight: 500; letter-spacing: -.04em; }
+    .page-title p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    #coursesView > .courses-panel { padding: 17px; }
+    .stats-detail-grid { gap: 12px; margin-bottom: 17px; }
+    .detail-card { padding: 19px; border-radius: 3px; }
+    .detail-card .detail-label { color: #757b73; font-size: 10px; font-weight: 750; }
+    .detail-card .detail-value { margin: 12px 0 4px; font-family: Georgia, "Times New Roman", serif; font-size: 35px; font-weight: 500; letter-spacing: -.04em; }
+    .detail-card .detail-note { color: #7b8179; font-size: 10px; }
+    .progress-panel { padding: 20px; }
+    .progress-row { padding: 12px 0; border-bottom-color: #e5e2d8; }
+    .progress-row strong { font-size: 11px; }
+    .progress-row small { color: #7b8179; font-size: 10px; }
+    .progress-row .score { color: var(--primary); font-size: 10px; }
+    .empty-state { padding: 26px 8px; text-align: left; }
+    .empty-state strong { font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 500; }
+    .empty-state p { color: #747a72; font-size: 11px; }
+
+    #trainingView { max-width: 720px; }
+    .training-top { margin: 0 0 18px; padding-bottom: 11px; border-bottom: 1px solid #d5d2c8; }
+    .back-btn { color: #697269; font-size: 11px; }
+    .back-btn:hover { color: var(--primary); }
+    .training-mode-label { color: #7c827a; font-size: 9px; letter-spacing: .12em; }
+    .training-mode-label strong { color: var(--text); font-size: 12px; letter-spacing: 0; }
+    .training-meta { gap: 0; margin-bottom: 13px; border-top: 1px solid #d5d2c8; border-bottom: 1px solid #d5d2c8; }
+    .meta-box { padding: 10px 13px; border: 0; border-right: 1px solid #dedbd1; border-radius: 0; background: transparent; }
+    .meta-box:first-child { padding-left: 0; }
+    .meta-box:last-child { border-right: 0; }
+    .meta-box span { color: #7c827a; font-size: 8px; letter-spacing: .1em; }
+    .meta-box strong { margin-top: 4px; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; }
+    .training-progress { height: 3px; margin-bottom: 13px; border-radius: 0; background: #dfdcd2; }
+    .training-progress span { border-radius: 0; background: var(--primary); }
+    .question-card { padding: 32px 30px 25px; border: 1px solid #d5d2c8; border-radius: 3px; background: #fbfaf6; box-shadow: 4px 5px 0 rgba(32, 41, 35, .045); }
+    .question-kicker { margin-bottom: 18px; color: #7c827a; font-size: 9px; letter-spacing: .16em; }
+    .equation { gap: clamp(13px, 3vw, 24px); margin-bottom: 24px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(51px, 10vw, 73px); font-weight: 500; letter-spacing: -.06em; }
+    .equation .operator { color: var(--primary); font-size: .78em; }
+    .equation .equals { color: #8b9187; font-size: .72em; }
+    .answer-wrap { width: min(250px, 100%); }
+    .answer-input { height: 60px; border: 1px solid #c8c8bd; border-radius: 2px; background: #f6f4ed; font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 500; }
+    .answer-input:focus { border-color: var(--primary); box-shadow: none; }
+    .answer-input.correct { border-color: var(--primary); background: #edf3ed; }
+    .answer-input.wrong { border-color: var(--red); background: #f7ece8; }
+    .choice-grid { width: min(430px, 100%); gap: 8px; }
+    .choice-btn { min-height: 64px; border: 1px solid #d8d5ca; border-radius: 2px; background: #f6f4ed; font-family: Georgia, "Times New Roman", serif; font-size: 26px; font-weight: 500; }
+    .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: #edf1e9; transform: none; }
+    .choice-btn.correct { border-color: var(--primary); color: var(--primary); background: #e8efe8; }
+    .choice-btn.wrong { border-color: var(--red); color: var(--red); background: #f5e9e5; }
+    .feedback { min-height: 20px; margin: 13px 0 9px; font-size: 11px; }
+    .feedback.good { color: var(--primary); }
+    .feedback.bad { color: var(--red); }
+    .feedback.neutral { color: #777e75; }
+    .keyboard-hint { color: #7b8179; font-size: 9px; }
+    .keypad { gap: 6px; }
+    .key { min-height: 47px; border: 1px solid #d8d5ca; border-radius: 2px; background: #f6f4ed; font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 500; }
+    .key:active { background: #e4ebe5; transform: none; }
+    .session-note { justify-content: flex-start; margin-top: 12px; color: #858a81; font-size: 9px; }
+    .session-note span { color: var(--primary); font-size: 8px; }
+    .result-card { padding: 31px; border: 1px solid #d5d2c8; border-radius: 3px; background: #fbfaf6; box-shadow: 4px 5px 0 rgba(32, 41, 35, .045); }
+    .result-kicker { margin-bottom: 12px; color: var(--primary); font-size: 9px; font-weight: 850; letter-spacing: .16em; }
+    .result-card h2 { font-family: Georgia, "Times New Roman", serif; font-size: 29px; font-weight: 500; letter-spacing: -.04em; }
+    .result-card > p { color: #757b73; font-size: 11px; }
+    .result-stats { gap: 0; border-top: 1px solid #dedbd1; border-bottom: 1px solid #dedbd1; }
+    .result-stat { padding: 13px 8px; border-right: 1px solid #dedbd1; border-radius: 0; background: transparent; }
+    .result-stat:last-child { border-right: 0; }
+    .result-stat strong { font-family: Georgia, "Times New Roman", serif; font-size: 27px; font-weight: 500; }
+    .result-stat span { color: #757b73; font-size: 9px; }
+    .result-actions { gap: 7px; }
+    .toast { border-radius: 2px; background: #263d32; box-shadow: none; font-size: 11px; }
+    .footer { margin-top: 27px; padding-top: 13px; border-top: 1px solid #d5d2c8; color: #858a81; font-size: 8px; font-weight: 700; letter-spacing: .11em; }
+
+    @media (max-width: 900px) {
+      .hero { padding: 30px; }
+      .course-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .content-grid { grid-template-columns: 1.2fr .9fr; }
+    }
+    @media (max-width: 680px) {
+      .app { width: calc(100% - 28px); padding-top: 13px; }
+      .topbar { gap: 11px; margin-bottom: 21px; padding-bottom: 11px; }
+      .brand { font-size: 17px; }
+      .brand-mark { width: 31px; height: 31px; }
+      .top-right { margin-left: auto; gap: 9px; }
+      .streak-pill { gap: 6px; }
+      .streak-label { font-size: 7px; }
+      .streak-pill strong { font-size: 16px; }
+      .nav { order: 3; width: 100%; justify-content: flex-start; gap: 22px; }
+      .nav-btn { flex: 0 0 auto; padding: 7px 0 9px; font-size: 10px; }
+      .nav-btn.active::after { bottom: -12px; }
+      .hero { min-height: 0; grid-template-columns: 1fr; gap: 19px; padding: 24px 20px 21px; }
+      .eyebrow { margin-bottom: 15px; font-size: 8px; }
+      .hero h1 { max-width: 390px; font-size: 34px; }
+      .hero p { margin: 11px 0 17px; font-size: 11px; }
+      .hero-art { min-height: 0; justify-items: start; }
+      .practice-sheet { width: min(100%, 290px); min-height: 185px; padding: 13px 17px 11px; transform: rotate(.7deg); }
+      .sheet-caption { margin-top: 12px; }
+      .sheet-problem { margin: 4px 0 7px; font-size: 45px; }
+      .sheet-result { padding: 5px 2px 7px; }
+      .sheet-result strong { font-size: 27px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); margin: 16px 0 29px; }
+      .stat-card { min-height: 90px; padding: 12px 11px; border-bottom: 1px solid #d8d5ca; }
+      .stat-card:first-child { padding-left: 0; }
+      .stat-card:nth-child(2) { border-right: 0; }
+      .stat-card:nth-child(3) { padding-left: 0; border-bottom: 0; }
+      .stat-card:nth-child(4) { border-right: 0; border-bottom: 0; }
+      .stat-icon { margin-bottom: 8px; font-size: 7px; }
+      .stat-number { font-size: 27px; }
+      .section-head h2 { font-size: 21px; }
+      .section-head p { max-width: 240px; font-size: 10px; }
+      .content-grid { grid-template-columns: 1fr; gap: 14px; }
+      .courses-panel { padding: 10px; }
+      .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .course-card { min-height: 103px; padding: 11px 10px 9px; }
+      .course-name { margin-top: 10px; }
+      .side-stack { grid-template-columns: 1fr; }
+      .quick-panel { padding: 17px; }
+      .tip-panel { grid-template-columns: 65px 1fr; }
+      .page-title h1 { font-size: 29px; }
+      .stats-detail-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+      .detail-card { padding: 13px; }
+      .detail-card .detail-value { font-size: 28px; }
+      .detail-card:last-child { grid-column: span 2; }
+      .progress-panel { padding: 14px; }
+      .training-top { margin-top: 0; }
+      .training-meta { gap: 0; }
+      .meta-box { padding: 9px 8px; }
+      .meta-box strong { font-size: 17px; }
+      .question-card { padding: 25px 16px 19px; }
+      .question-kicker { font-size: 8px; }
+      .equation { margin-bottom: 18px; }
+      .answer-input { height: 54px; }
+      .keyboard-hint { margin-top: 10px; }
+      .result-card { padding: 23px 16px; }
+      .result-card h2 { font-size: 25px; }
+      .result-stats { grid-template-columns: repeat(3, 1fr); }
+      .footer { margin-top: 21px; line-height: 1.6; }
+    }
+    @media (max-width: 360px) {
+      .hero h1 { font-size: 30px; }
+      .course-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .equation { gap: 10px; font-size: 42px; }
+      .streak-label { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+
+    /* Final art direction: compact arithmetic instrument, not a generic SaaS landing page. */
+    :root {
+      --bg: #edf0ee;
+      --surface: #fbfcfa;
+      --surface-soft: #e3e9e6;
+      --text: #1e3035;
+      --muted: #6d7a78;
+      --line: #d3dcda;
+      --primary: #d6503d;
+      --primary-dark: #b83e2d;
+      --primary-soft: #f7e7e3;
+      --mint: #e4eee7;
+      --mint-text: #28634f;
+      --yellow: #f4ebd8;
+      --yellow-text: #8e682e;
+      --red-soft: #f6e6e2;
+      --red: #bd4737;
+      --shadow: none;
+      --radius: 2px;
+    }
+    body { background: var(--bg); color: var(--text); }
+    .topbar { border-bottom-color: #c8d2cf; }
+    .brand { font-family: Arial, Helvetica, sans-serif; letter-spacing: .14em; }
+    .brand-mark { background: var(--primary); font-family: Arial, Helvetica, sans-serif; font-style: italic; font-size: 18px; letter-spacing: -.1em; }
+    .nav-btn.active { color: var(--primary-dark); }
+    .nav-btn.active::after { background: var(--primary); }
+    .streak-pill strong { color: var(--primary-dark); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 17px; }
+    .hero { background: #e2e9e5; border-color: #c9d3d0; border-left-color: var(--primary); }
+    .eyebrow, .text-link, .tip-index, .result-kicker { color: var(--primary-dark); }
+    .hero h1 {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: clamp(32px, 4vw, 46px);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -.055em;
+    }
+    .hero p { color: #5e6d6a; }
+    .btn { border-radius: 2px; }
+    .btn-white { background: var(--primary); color: #fffaf7; }
+    .btn-white:hover, .btn-primary:hover { background: var(--primary-dark); }
+    .btn-ghost { border-color: #aebcb7; color: var(--text); }
+    .btn-ghost:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .practice-sheet {
+      border: 1px solid #203b42;
+      background: #203b42;
+      color: #f8faf7;
+      box-shadow: none;
+      transform: rotate(0);
+    }
+    .sheet-head { border-bottom-color: #496067; color: #bdc9c5; }
+    .sheet-caption, .sheet-result span { color: #bdc9c5; }
+    .sheet-problem { color: #f8faf7; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 700; }
+    .sheet-problem i { color: #ef8b79; font-family: Arial, Helvetica, sans-serif; font-weight: 500; }
+    .sheet-divider { background: #496067; }
+    .sheet-result strong { color: #ef8b79; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 700; }
+    .sheet-foot { border-top-color: #496067; color: #bdc9c5; }
+    .stats-grid { border-color: #c8d2cf; }
+    .stat-card { border-right-color: #d3dcda; }
+    .stat-icon { color: #75827f; }
+    .stat-number { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 27px; font-weight: 750; letter-spacing: -.06em; }
+    .stat-label { color: #6d7a78; }
+    .section-head h2, .page-title h1, .quick-panel h3, .result-card h2, .empty-state strong {
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 800;
+      letter-spacing: -.045em;
+    }
+    .section-head h2 { font-size: 21px; }
+    .page-title h1 { font-size: 32px; }
+    .panel { border-color: #d3dcda; background: var(--surface); }
+    .course-card { border-color: #d8e0dd; background: #fbfcfa; }
+    .course-card:hover { border-color: var(--primary); background: #fff9f7; }
+    .course-card.completed { border-color: #a8c2b5; background: #f0f6f2; }
+    .course-number { color: var(--primary-dark); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 24px; font-weight: 800; }
+    .course-card.completed .course-number { color: var(--mint-text); }
+    .course-status { color: #788783; font-size: 8px; font-weight: 800; letter-spacing: .07em; }
+    .mini-track { background: #e2e8e5; }
+    .mini-track span { background: var(--primary); }
+    .course-card.completed .mini-track span { background: #398365; }
+    .quick-panel { border: 1px solid #cbd5d1; border-left: 3px solid var(--primary); background: #fbfcfa; color: var(--text); }
+    .quick-panel h3 { font-size: 19px; }
+    .quick-index { color: var(--primary-dark); }
+    .quick-panel > p { color: #667470; }
+    .duration-btn { border-color: #d3dcda; color: #596864; background: #f7f9f7; }
+    .duration-btn.active { border-color: var(--primary); color: #fff; background: var(--primary); }
+    .quick-panel .btn-primary { justify-content: center; color: white; background: var(--primary); }
+    .quick-panel .btn-primary:hover { background: var(--primary-dark); }
+    .tip-panel { border-top-color: #cbd5d1; }
+    .tip-index { color: var(--primary-dark); }
+    .tip-panel p, .page-title p, .section-head p { color: #6d7a78; }
+    .detail-card .detail-value, .meta-box strong, .result-stat strong {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 750;
+      letter-spacing: -.06em;
+    }
+    .progress-row { border-bottom-color: #e1e7e4; }
+    .progress-row .score { color: var(--primary-dark); }
+    .empty-state strong { font-size: 18px; }
+    .training-top { border-bottom-color: #cbd5d1; }
+    .training-meta { border-color: #cbd5d1; }
+    .meta-box { border-right-color: #d8e0dd; }
+    .meta-box strong { font-size: 18px; }
+    .training-progress { background: #dce4e0; }
+    .training-progress span { background: var(--primary); }
+    .question-card, .result-card { border-color: #cbd5d1; background: var(--surface); box-shadow: none; }
+    .equation {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-weight: 750;
+      letter-spacing: -.075em;
+    }
+    .equation .operator { color: var(--primary); font-weight: 700; }
+    .answer-input { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 750; }
+    .answer-input.correct { border-color: #398365; background: #edf5ef; }
+    .answer-input.wrong { border-color: var(--red); background: var(--red-soft); }
+    .choice-btn { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 750; }
+    .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: #fff5f2; }
+    .choice-btn.correct { border-color: #398365; color: #28634f; background: #edf5ef; }
+    .choice-btn.wrong { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+    .feedback.good { color: #28634f; }
+    .key { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 700; }
+    .result-card h2 { font-size: 26px; }
+    .result-stat strong { color: var(--text); }
+    .result-stat:last-child strong { color: var(--primary-dark); }
+    .toast { background: #203b42; }
+    .footer { border-top-color: #cbd5d1; color: #788581; }
+    @media (max-width: 680px) {
+      .hero { background: #e2e9e5; }
+      .hero h1 { font-size: 33px; }
+      .practice-sheet { transform: none; }
+      .stat-number { font-size: 25px; }
+      .page-title h1 { font-size: 28px; }
+    }
+
+
+    /* Configurable practice system */
+    .stats-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .content-grid { grid-template-columns: minmax(230px, .72fr) minmax(0, 1.6fr); align-items: stretch; }
+    .home-course-grid { display: grid; grid-template-columns: 1fr; gap: 0; }
+    .material-card {
+      display: flex; align-items: center; gap: 13px; width: 100%; min-height: 67px;
+      padding: 10px 7px; border: 0; border-bottom: 1px solid var(--line); text-align: left;
+      color: var(--text); background: transparent; cursor: pointer;
+    }
+    .material-card:last-child { border-bottom: 0; }
+    .material-card:hover { background: #f1f4f1; }
+    .material-symbol { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 auto; border: 1px solid #cbd5d1; color: var(--primary); font: 700 18px ui-monospace, monospace; }
+    .material-card-copy { flex: 1; min-width: 0; }
+    .material-card-copy strong { display: block; font-size: 12px; }
+    .material-card-copy small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .material-card-arrow { color: var(--muted); font-size: 17px; }
+    .quick-panel { padding: 20px; border: 1px solid #cbd5d1; border-left: 3px solid var(--primary); color: var(--text); background: #fbfcfa; }
+    .config-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; }
+    .quick-panel h3 { display: block; margin: 0; font: 500 22px Georgia, "Times New Roman", serif; }
+    .quick-index { display: inline-block; margin-left: 8px; color: var(--primary); font: 800 9px Inter, sans-serif; letter-spacing: .12em; }
+    .quick-panel > p, .config-heading p { max-width: 620px; margin: 7px 0 15px; color: #667470; font-size: 11px; line-height: 1.6; }
+    .config-label { margin: 12px 0 8px; color: #68756f; font-size: 9px; font-weight: 850; letter-spacing: .13em; }
+    .config-label-spaced { margin-top: 19px; }
+    .random-ops-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    .op-toggle { display: block; cursor: pointer; }
+    .op-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+    .op-toggle > span { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 69px; padding: 9px 10px; border: 1px solid #d3dcda; background: #f7f9f7; transition: .12s; }
+    .op-toggle b { font: 700 19px ui-monospace, SFMono-Regular, Consolas, monospace; color: #5d6c66; }
+    .op-toggle strong { font-size: 10px; font-weight: 750; color: #5f6b66; }
+    .op-toggle input:checked + span { border-color: var(--primary); background: #e8efea; box-shadow: inset 0 -2px 0 var(--primary); }
+    .op-toggle input:checked + span b, .op-toggle input:checked + span strong { color: var(--primary-dark); }
+    .op-toggle input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .config-note { margin-top: 8px; color: #667470; font-size: 10px; }
+    .random-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .config-box { min-width: 0; padding: 12px; border: 1px solid #d7dfdc; background: #f8faf8; }
+    .config-box[hidden], [hidden] { display: none !important; }
+    .config-box-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .config-box-title strong { font-size: 11px; }
+    .config-box-title span { color: var(--primary); font: 700 16px ui-monospace, monospace; }
+    .field-label { display: block; min-width: 0; color: #66736d; font-size: 10px; font-weight: 700; }
+    .config-select, .config-input { display: block; width: 100%; min-width: 0; height: 36px; margin-top: 5px; padding: 0 9px; border: 1px solid #d0d9d5; border-radius: 2px; color: var(--text); background: #fff; font-size: 11px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+    .config-help { margin: 8px 0 0; color: #78837e; font-size: 9px; line-height: 1.5; }
+    .custom-duration { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; align-items: end; gap: 10px; margin: 0 0 12px; }
+    .custom-duration .config-help { margin-bottom: 10px; }
+    .duration-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+    .duration-btn { border-radius: 2px; border-color: #d3dcda; color: #596864; background: #f7f9f7; }
+    .duration-btn.active { border-color: var(--primary); color: #fff; background: var(--primary); }
+    .quick-panel .btn-primary { width: 100%; justify-content: center; color: white; background: var(--primary); }
+    .quick-panel .btn-primary:hover { background: var(--primary-dark); }
+    .config-footnote { margin-top: 9px; color: #77827c; font-size: 9px; line-height: 1.5; }
+    .material-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 13px; }
+    .material-tab { min-height: 35px; padding: 0 12px; border: 1px solid #d2dad6; border-radius: 2px; color: #66736d; background: #f8faf8; font-size: 10px; font-weight: 750; }
+    .material-tab.active { border-color: var(--primary); color: white; background: var(--primary); }
+    .course-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .equation { display: block; max-width: 100%; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: clamp(26px, 5vw, 48px); font-weight: 750; letter-spacing: -.06em; line-height: 1.28; }
+    .answer-input { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .result-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 900px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .home-course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 15px; }
+      .material-card:nth-last-child(2) { border-bottom: 0; }
+    }
+    @media (max-width: 680px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-card:nth-child(odd) { border-right: 1px solid #d8d5ca; }
+      .stat-card:nth-child(even) { border-right: 0; }
+      .stat-card:last-child { grid-column: span 2; border-top: 1px solid #d8d5ca; padding-left: 0; }
+      .home-course-grid { grid-template-columns: 1fr; }
+      .material-card:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+      .random-ops-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .random-settings-grid { grid-template-columns: 1fr; }
+      .config-heading { align-items: flex-start; }
+      .quick-panel { padding: 15px; }
+      .duration-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .course-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .material-tabs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .material-tab { padding: 0 6px; }
+      .result-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
   </style>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <a class="brand" href="#home" aria-label="NUMI beranda" id="brandHome">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 4.8 12 2l5 2.8v5.8L12 13.5 7 10.6V4.8Z" fill="currentColor" opacity=".95"/><path d="M7 13.1 12 16l5-2.9v5.8L12 21.7 7 18.9v-5.8Z" fill="currentColor" opacity=".62"/><path d="m9.5 7.6 1.7 1.7 3.5-3.5" stroke="#6558e8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="brand-mark" aria-hidden="true">N.</span>
         NUMI
       </a>
       <nav class="nav" aria-label="Navigasi utama">
@@ -271,7 +798,7 @@
         <button class="nav-btn" data-view="statsView">Statistik</button>
       </nav>
       <div class="top-right">
-        <div class="streak-pill" title="Rangkaian jawaban benar terbaik"><span>⚡</span><span id="topStreak">0 streak</span></div>
+        <div class="streak-pill" title="Rangkaian jawaban benar terbaik"><span class="streak-label">BENAR BERUNTUN</span><strong id="topStreak">0</strong></div>
         <button class="icon-btn" id="resetBtn" title="Atur ulang progres" aria-label="Atur ulang progres"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
       </div>
     </header>
@@ -280,59 +807,142 @@
       <section class="view active" id="homeView">
         <div class="hero">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="dot"></span> LATIHAN KECIL, PROGRES BESAR</div>
-            <h1>Berhitung cepat dimulai dari sini.</h1>
-            <p>Latih penjumlahan 1–10 secara bertahap. Bangun refleks berhitungmu lewat kursus singkat dan tantangan waktu.</p>
+            <div class="eyebrow">RUANG LATIHAN BERHITUNG <span class="eyebrow-rule"></span> 01—10</div>
+            <h1>Latih setiap operasi. Bangun kecepatan berhitung.</h1>
+            <p>Mulai dari hitungan 1–10, lanjutkan ke pembagian dan kuadrat, atau susun latihan acak sesuai tingkat yang ingin kamu kuasai.</p>
             <div class="hero-actions">
-              <button class="btn btn-white" id="continueBtn">▶ &nbsp; Mulai latihan</button>
-              <button class="btn btn-ghost" id="heroRandomBtn">Acak cepat ↗</button>
+              <button class="btn btn-white" id="continueBtn">Mulai latihan</button>
+              <button class="btn btn-ghost" id="heroRandomBtn">Acak cepat <span aria-hidden="true">↗</span></button>
             </div>
           </div>
           <div class="hero-art" aria-hidden="true">
-            <div class="math-board">
-              <span class="sparkle one">✦</span><span class="sparkle two">✧</span>
-              <div class="float-card back">3 + 4<small>WARM UP</small></div>
-              <div class="float-card main">4 + 6<small>MAKE IT QUICK</small></div>
-              <div class="float-card bottom">= 10<small>YOU GOT THIS</small></div>
+            <div class="practice-sheet">
+              <div class="sheet-head"><span>LEMBAR LATIHAN</span><span>NO. 001</span></div>
+              <div class="sheet-caption">CONTOH SOAL</div>
+              <div class="sheet-problem"><span>4</span><i>+</i><span>6</span></div>
+              <div class="sheet-divider"></div>
+              <div class="sheet-result"><span>HASIL</span><strong>10</strong></div>
+              <div class="sheet-foot"><span>LATIHAN DASAR</span><span>NUMI / 01</span></div>
             </div>
           </div>
         </div>
 
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-icon">✍️</div><div><span class="stat-number" id="statAnswered">0</span><span class="stat-label">Soal dijawab</span></div></div>
-          <div class="stat-card"><div class="stat-icon">🎯</div><div><span class="stat-number" id="statAccuracy">—</span><span class="stat-label">Akurasi</span></div></div>
-          <div class="stat-card"><div class="stat-icon">🏅</div><div><span class="stat-number" id="statCourses">0/10</span><span class="stat-label">Kursus selesai</span></div></div>
-          <div class="stat-card"><div class="stat-icon">⚡</div><div><span class="stat-number" id="statBest">0</span><span class="stat-label">Best streak</span></div></div>
+          <div class="stat-card"><div class="stat-icon">01 / JUMLAH</div><div><span class="stat-number" id="statAnswered">0</span><span class="stat-label">Soal dijawab</span></div></div>
+          <div class="stat-card"><div class="stat-icon">02 / KETEPATAN</div><div><span class="stat-number" id="statAccuracy">—</span><span class="stat-label">Akurasi jawaban</span></div></div>
+          <div class="stat-card"><div class="stat-icon">03 / MATERI</div><div><span class="stat-number" id="statCourses">0/10</span><span class="stat-label">Kursus selesai</span></div></div>
+          <div class="stat-card"><div class="stat-icon">04 / KONSISTENSI</div><div><span class="stat-number" id="statBest">0</span><span class="stat-label">Jawaban benar beruntun</span></div></div>
+          <div class="stat-card"><div class="stat-icon">05 / TEMPO</div><div><span class="stat-number" id="statAvgSeconds">—</span><span class="stat-label">Detik per soal acak</span></div></div>
         </div>
 
         <div class="section-head">
-          <div><h2>Jalur belajar</h2><p>Pilih angka yang ingin kamu kuasai terlebih dahulu.</p></div>
+          <div><h2>Jalur belajar</h2><p>Lima materi inti, dari operasi dasar sampai kuadrat.</p></div>
           <button class="text-link" id="allCoursesBtn">Lihat semua →</button>
         </div>
         <div class="content-grid">
           <section class="panel courses-panel">
-            <div class="course-grid" id="homeCourseGrid"></div>
+            <div class="home-course-grid" id="homeCourseGrid"></div>
           </section>
           <aside class="side-stack">
-            <section class="panel quick-panel">
-              <h3>⚡ Acak cepat</h3>
-              <p>Soal campuran dari 1 sampai 10. Jawab sebanyak mungkin sebelum waktu habis.</p>
-              <div class="duration-picker" aria-label="Durasi latihan acak">
-                <button class="duration-btn" data-duration="30">30 dtk</button>
-                <button class="duration-btn active" data-duration="60">60 dtk</button>
-                <button class="duration-btn" data-duration="120">120 dtk</button>
+            <section class="panel quick-panel" id="randomConfigPanel">
+              <div class="config-heading">
+                <div><h3>Acak cepat <span class="quick-index">02 / PENGATURAN</span></h3>
+                  <p>Pilih satu materi atau gabungkan beberapa. Atur bentuk bilangan dan durasi sesuai tingkat latihanmu.</p></div>
+                <button class="text-link" type="button" id="selectAllOps">Kosongkan pilihan</button>
               </div>
-              <button class="btn btn-primary" id="startRandomBtn">Mulai tantangan <span>→</span></button>
+              <div class="config-label">MATERI YANG DILATIH</div>
+              <div class="random-ops-grid" id="randomOpsGrid">
+                <label class="op-toggle"><input type="checkbox" value="add" checked><span><b>+</b><strong>Penjumlahan</strong></span></label>
+                <label class="op-toggle"><input type="checkbox" value="subtract" checked><span><b>−</b><strong>Pengurangan</strong></span></label>
+                <label class="op-toggle"><input type="checkbox" value="multiply" checked><span><b>×</b><strong>Perkalian</strong></span></label>
+                <label class="op-toggle"><input type="checkbox" value="divide" checked><span><b>÷</b><strong>Pembagian</strong></span></label>
+                <label class="op-toggle"><input type="checkbox" value="square" checked><span><b>²</b><strong>Kuadrat</strong></span></label>
+              </div>
+              <div class="config-note" id="selectedOpsNote">Gabungan aktif: soal akan mengambil semua materi yang dipilih secara acak.</div>
+
+              <div class="config-label config-label-spaced">BENTUK SOAL</div>
+              <div class="random-settings-grid">
+                <section class="config-box" id="additionSettings">
+                  <div class="config-box-title"><strong>Penjumlahan</strong><span>+</span></div>
+                  <label class="field-label" for="addMode">Pola soal</label>
+                  <select class="config-select" id="addMode"><option value="two">Dua bilangan (A + B)</option><option value="chain">Beruntun (A + B + C …)</option></select>
+                  <div class="field-grid" id="addTwoSettings">
+                    <label class="field-label">Bilangan A<select class="config-select" id="addDigitsA"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
+                    <label class="field-label">Bilangan B<select class="config-select" id="addDigitsB"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
+                  </div>
+                  <div class="field-grid" id="addChainSettings" hidden>
+                    <label class="field-label">Jumlah bilangan<select class="config-select" id="addTerms"><option value="3">3 bilangan</option><option value="4">4 bilangan</option><option value="5">5 bilangan</option><option value="6" selected>6 bilangan</option><option value="7">7 bilangan</option><option value="8">8 bilangan</option><option value="9">9 bilangan</option><option value="10">10 bilangan</option></select></label>
+                    <label class="field-label">Digit tiap bilangan<select class="config-select" id="addChainDigits"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option></select></label>
+                  </div>
+                </section>
+
+                <section class="config-box" id="subtractSettings">
+                  <div class="config-box-title"><strong>Pengurangan</strong><span>−</span></div>
+                  <div class="field-grid">
+                    <label class="field-label">Bilangan A<select class="config-select" id="subtractDigitsA"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
+                    <label class="field-label">Bilangan B<select class="config-select" id="subtractDigitsB"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
+                  </div>
+                  <p class="config-help">Hasil tidak negatif. Urutan A dan B disesuaikan bila perlu.</p>
+                </section>
+
+                <section class="config-box" id="multiplySettings">
+                  <div class="config-box-title"><strong>Perkalian</strong><span>×</span></div>
+                  <div class="field-grid">
+                    <label class="field-label">Bilangan A<select class="config-select" id="multiplyDigitsA"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
+                    <label class="field-label">Bilangan B<select class="config-select" id="multiplyDigitsB"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
+                  </div>
+                </section>
+
+                <section class="config-box" id="divisionSettings">
+                  <div class="config-box-title"><strong>Pembagian</strong><span>÷</span></div>
+                  <div class="field-grid">
+                    <label class="field-label">Digit hasil<select class="config-select" id="divisionQuotientDigits"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option></select></label>
+                    <label class="field-label">Digit pembagi<select class="config-select" id="divisionDivisorDigits"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option></select></label>
+                  </div>
+                  <p class="config-help">Soal dibuat dengan hasil pembagian bilangan bulat, tanpa sisa.</p>
+                </section>
+
+                <section class="config-box" id="squareSettings">
+                  <div class="config-box-title"><strong>Kuadrat</strong><span>²</span></div>
+                  <div class="field-grid">
+                    <label class="field-label">Mulai dari<input class="config-input" id="squareMin" type="number" min="1" max="1000" value="1" inputmode="numeric"></label>
+                    <label class="field-label">Sampai<input class="config-input" id="squareMax" type="number" min="1" max="1000" value="1000" inputmode="numeric"></label>
+                  </div>
+                  <p class="config-help">Bilangan yang dikuadratkan dapat diatur dari 1 sampai 1.000.</p>
+                </section>
+              </div>
+
+              <div class="config-label config-label-spaced">DURASI LATIHAN</div>
+              <div class="duration-picker" aria-label="Durasi latihan acak">
+                <button class="duration-btn" data-duration="30" type="button">30 dtk</button>
+                <button class="duration-btn active" data-duration="60" type="button">60 dtk</button>
+                <button class="duration-btn" data-duration="120" type="button">120 dtk</button>
+                <button class="duration-btn" data-duration="custom" type="button">Custom</button>
+              </div>
+              <div class="custom-duration" id="customDurationWrap" hidden>
+                <label class="field-label" for="customDuration">Waktu sendiri (detik)</label>
+                <input class="config-input" id="customDuration" type="number" min="5" max="3600" step="1" value="180" inputmode="numeric">
+                <span class="config-help">Masukkan 5–3.600 detik.</span>
+              </div>
+              <button class="btn btn-primary" id="startRandomBtn" type="button">Mulai latihan acak <span>→</span></button>
+              <div class="config-footnote">Pilih lebih dari satu materi untuk membuat latihan gabungan. Semua materi yang tersedia dapat dipilih sekaligus.</div>
             </section>
             <section class="panel tip-panel">
-              <div class="tip-icon">💡</div><div><strong>Tips latihan</strong><p>Utamakan jawaban yang benar. Kecepatan akan meningkat seiring pengulangan.</p></div>
+              <div class="tip-index">CATATAN</div><div><strong>Ketepatan lebih dulu</strong><p>Utamakan jawaban yang benar. Kecepatan akan meningkat seiring pengulangan.</p></div>
             </section>
           </aside>
         </div>
       </section>
 
       <section class="view" id="coursesView">
-        <div class="page-title"><h1>Semua kursus</h1><p>Sepuluh kursus pendek. Setiap kursus berisi 10 soal berurutan.</p></div>
+        <div class="page-title"><h1 id="coursesTitle">Semua materi</h1><p id="coursesDescription">Pilih kelompok materi, lalu lanjutkan ke tingkat yang ingin dilatih.</p></div>
+        <div class="material-tabs" id="materialTabs" aria-label="Pilih materi">
+          <button class="material-tab active" data-material-tab="add" type="button">Penjumlahan</button>
+          <button class="material-tab" data-material-tab="subtract" type="button">Pengurangan</button>
+          <button class="material-tab" data-material-tab="multiply" type="button">Perkalian</button>
+          <button class="material-tab" data-material-tab="divide" type="button">Pembagian</button>
+          <button class="material-tab" data-material-tab="square" type="button">Kuadrat</button>
+        </div>
         <section class="panel courses-panel"><div class="course-grid" id="allCourseGrid"></div></section>
       </section>
 
@@ -342,9 +952,10 @@
           <div class="panel detail-card"><span class="detail-label">Total soal dijawab</span><strong class="detail-value" id="detailAnswered">0</strong><span class="detail-note">Dari semua mode latihan</span></div>
           <div class="panel detail-card"><span class="detail-label">Akurasi keseluruhan</span><strong class="detail-value" id="detailAccuracy">—</strong><span class="detail-note">Jawaban benar dibanding total</span></div>
           <div class="panel detail-card"><span class="detail-label">Waktu latihan</span><strong class="detail-value" id="detailTime">0 m</strong><span class="detail-note">Total waktu sesi yang selesai</span></div>
+          <div class="panel detail-card"><span class="detail-label">Rata-rata waktu per soal acak</span><strong class="detail-value" id="detailAvgSeconds">—</strong><span class="detail-note">Waktu dari soal tampil hingga dijawab</span></div>
         </div>
         <section class="panel progress-panel">
-          <div class="section-head"><div><h2>Progres per kursus</h2><p>Nilai terbaik dari setiap kursus.</p></div></div>
+          <div class="section-head"><div><h2>Progres per materi</h2><p>Perkembangan pada setiap kelompok latihan.</p></div></div>
           <div id="courseProgressList"></div>
         </section>
       </section>
@@ -358,12 +969,12 @@
           <div class="training-meta">
             <div class="meta-box"><span id="metaProgressLabel">SOAL</span><strong id="metaProgress">1 / 10</strong></div>
             <div class="meta-box"><span id="metaTimeLabel">WAKTU</span><strong id="metaTime">00:00</strong></div>
-            <div class="meta-box"><span>STREAK</span><strong id="metaStreak">0 ⚡</strong></div>
+            <div class="meta-box"><span>STREAK</span><strong id="metaStreak">0</strong></div>
           </div>
           <div class="training-progress"><span id="trainingProgressBar"></span></div>
           <div class="question-card">
             <p class="question-kicker" id="questionKicker">KURSUS 1 · SOAL 1 DARI 10</p>
-            <div class="equation" aria-live="polite"><span id="operandA">1</span><span class="operator">+</span><span id="operandB">1</span><span class="equals">=</span></div>
+            <div class="equation" id="equation" aria-live="polite">1 + 1 = ?</div>
             <div class="answer-wrap" id="answerWrap"><input class="answer-input" id="answerInput" type="text" inputmode="none" autocomplete="off" placeholder="?" aria-label="Jawaban" readonly tabindex="-1" /></div>
             <div class="choice-grid" id="choiceGrid" aria-label="Pilih salah satu dari empat jawaban"></div>
             <div class="feedback neutral" id="feedback" aria-live="polite">Pilih jawaban untuk menjawab.</div>
@@ -373,14 +984,14 @@
               <button class="key" type="button" data-key="7">7</button><button class="key" type="button" data-key="8">8</button><button class="key" type="button" data-key="9">9</button>
               <button class="key zero-key" type="button" data-key="0">0</button>
             </div>
-            <p class="keyboard-hint" id="keyboardHint">Gunakan angka pada keyboard. Tekan Backspace untuk mengoreksi sebelum jawaban lengkap.</p>
+            <p class="keyboard-hint" id="keyboardHint">Gunakan tombol angka pada keyboard fisik. Tekan Backspace untuk mengoreksi sebelum jawaban lengkap.</p>
           </div>
           <div class="session-note"><span>●</span> Progres tersimpan otomatis di browser ini.</div>
         </div>
         <div id="resultPanel" style="display:none"></div>
       </section>
     </main>
-    <footer class="footer">NUMI · Latihan penjumlahan 1–10 · Progres disimpan di perangkatmu</footer>
+    <footer class="footer">NUMI / LATIHAN BERHITUNG / PROGRES TERSIMPAN DI PERANGKAT INI</footer>
   </div>
   <div class="toast" id="toast" role="status"></div>
 
@@ -388,29 +999,52 @@
     (() => {
       'use strict';
       const STORAGE_KEY = 'numi-math-trainer-v1';
+      const MATERIALS = {
+        add: { title: 'Penjumlahan', symbol: '+', description: 'Tabel penjumlahan 1–10', courseDescription: 'Kursus berisi soal penjumlahan dari angka 1 sampai 10.' },
+        subtract: { title: 'Pengurangan', symbol: '−', description: 'Pengurangan bilangan 1–10', courseDescription: 'Setiap tingkat melatih pengurangan dengan bilangan 1 sampai 10.' },
+        multiply: { title: 'Perkalian', symbol: '×', description: 'Tabel perkalian 1–10', courseDescription: 'Sepuluh soal untuk menguasai setiap tabel perkalian.' },
+        divide: { title: 'Pembagian', symbol: '÷', description: 'Pembagian tepat 1–10', courseDescription: 'Latihan pembagian habis berdasarkan tabel 1 sampai 10.' },
+        square: { title: 'Kuadrat', symbol: '²', description: 'Kuadrat bilangan 1–1.000', courseDescription: 'Sepuluh kelompok, masing-masing berisi 100 bilangan.' }
+      };
+      const OPS = Object.keys(MATERIALS);
       const defaultData = () => ({
         total: 0, correct: 0, bestStreak: 0, currentStreak: 0, totalSeconds: 0,
-        completedCourses: [], courseBest: {}, randomBest: 0, sessions: 0
+        completedCourses: [], courseBest: {}, randomBest: 0, sessions: 0,
+        completedLessons: [], courseBests: {}, randomAnswerMsTotal: 0, randomTimedQuestions: 0
       });
+      const $ = (id) => document.getElementById(id);
       let data = loadData();
       let selectedDuration = 60;
+      let selectedMaterial = 'add';
       let session = null;
       let tickHandle = null;
       let toastHandle = null;
+      let advanceHandle = null;
       let locked = false;
-
-      const $ = (id) => document.getElementById(id);
-      // Touch-first devices (Android phones/tablets and iPads) use the on-screen keypad.
       const useTouchKeypad = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
       if (useTouchKeypad) document.body.classList.add('touch-device');
+
       const fmtTime = (seconds) => {
         const s = Math.max(0, Math.floor(seconds));
         return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       };
+      const fmtNumber = (value) => Number(value).toLocaleString('id-ID');
+      const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+      const digitRange = (digits) => digits === 1 ? [1, 9] : [10 ** (digits - 1), (10 ** digits) - 1];
+      const randomByDigits = (digits) => { const [min, max] = digitRange(Number(digits)); return randInt(min, max); };
+
       function loadData() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-          return saved && typeof saved === 'object' ? { ...defaultData(), ...saved } : defaultData();
+          if (!saved || typeof saved !== 'object') return defaultData();
+          const base = { ...defaultData(), ...saved };
+          base.completedCourses = Array.isArray(base.completedCourses) ? base.completedCourses : [];
+          base.completedLessons = Array.isArray(base.completedLessons) ? base.completedLessons : [];
+          base.courseBest = base.courseBest && typeof base.courseBest === 'object' ? base.courseBest : {};
+          base.courseBests = base.courseBests && typeof base.courseBests === 'object' ? base.courseBests : {};
+          base.randomAnswerMsTotal = Number(base.randomAnswerMsTotal) || 0;
+          base.randomTimedQuestions = Number(base.randomTimedQuestions) || 0;
+          return base;
         } catch { return defaultData(); }
       }
       function saveData() {
@@ -419,111 +1053,231 @@
       }
       function showToast(message) {
         const el = $('toast'); el.textContent = message; el.classList.add('show');
-        clearTimeout(toastHandle); toastHandle = setTimeout(() => el.classList.remove('show'), 2200);
+        clearTimeout(toastHandle); toastHandle = setTimeout(() => el.classList.remove('show'), 2300);
       }
       function accuracy() { return data.total ? Math.round((data.correct / data.total) * 100) : null; }
+      function averageRandomSeconds() {
+        return data.randomTimedQuestions ? data.randomAnswerMsTotal / data.randomTimedQuestions / 1000 : null;
+      }
       function updateStats() {
+        const avg = averageRandomSeconds();
+        const avgText = avg === null ? '—' : `${avg.toFixed(1)} dtk`;
         $('statAnswered').textContent = data.total.toLocaleString('id-ID');
         $('statAccuracy').textContent = accuracy() === null ? '—' : `${accuracy()}%`;
-        $('statCourses').textContent = `${data.completedCourses.length}/10`;
+        $('statCourses').textContent = `${data.completedLessons.length + data.completedCourses.filter(n => !data.completedLessons.includes(`add-${n}`)).length}/${50}`;
         $('statBest').textContent = data.bestStreak;
-        $('topStreak').textContent = `${data.bestStreak} streak`;
+        $('statAvgSeconds').textContent = avgText;
+        $('topStreak').textContent = `${data.bestStreak}`;
         $('detailAnswered').textContent = data.total.toLocaleString('id-ID');
         $('detailAccuracy').textContent = accuracy() === null ? '—' : `${accuracy()}%`;
         const mins = Math.floor(data.totalSeconds / 60);
         $('detailTime').textContent = mins < 60 ? `${mins} m` : `${Math.floor(mins / 60)} j ${mins % 60} m`;
-        renderCourses(); renderCourseProgress();
+        $('detailAvgSeconds').textContent = avg === null ? '—' : `${avg.toFixed(2)} dtk`;
+        renderMaterialCards(); renderCourses(); renderCourseProgress();
       }
-      function courseCard(n) {
-        const best = data.courseBest[n];
-        const done = data.completedCourses.includes(n);
+
+      function lessonKey(op, level) { return `${op}-${level}`; }
+      function isLessonCompleted(op, level) {
+        return data.completedLessons.includes(lessonKey(op, level)) || (op === 'add' && data.completedCourses.includes(level));
+      }
+      function getCourseBest(op, level) {
+        return data.courseBests[lessonKey(op, level)] || (op === 'add' ? data.courseBest[level] : null);
+      }
+      function renderMaterialCards() {
+        $('homeCourseGrid').innerHTML = OPS.map(op => {
+          const completed = Array.from({ length: 10 }, (_, i) => i + 1).filter(level => isLessonCompleted(op, level)).length;
+          const item = MATERIALS[op];
+          return `<button class="material-card" type="button" data-material="${op}">
+            <span class="material-symbol">${item.symbol}</span>
+            <span class="material-card-copy"><strong>${item.title}</strong><small>${item.description} · ${completed}/10 tingkat selesai</small></span>
+            <span class="material-card-arrow" aria-hidden="true">→</span>
+          </button>`;
+        }).join('');
+      }
+      function courseQuestionCount(op, level) { return op === 'square' ? 100 : op === 'subtract' ? 11 - level : 10; }
+      function courseCard(op, level) {
+        const best = getCourseBest(op, level);
+        const total = courseQuestionCount(op, level);
+        const completed = isLessonCompleted(op, level);
         const score = best ? best.correct : 0;
-        const percent = best ? Math.round((score / 10) * 100) : 0;
-        return `<button class="course-card ${done ? 'completed' : ''}" data-course="${n}" aria-label="Mulai kursus ${n}">
-          <span class="course-card-top"><span class="course-number">${n}</span><span class="course-status">${done ? '✓' : '›'}</span></span>
-          <span class="course-name">Kursus ${n}</span><span class="course-sub">${n} + 1 sampai ${n} + 10</span>
+        const percent = best ? Math.round((score / (best.total || total)) * 100) : 0;
+        let sub = op === 'square' ? `${(level - 1) * 100 + 1}–${level * 100}` : op === 'subtract' ? `${level} soal` : `${total} soal`;
+        return `<button class="course-card ${completed ? 'completed' : ''}" type="button" data-course="${level}" data-course-op="${op}" aria-label="Mulai ${MATERIALS[op].title} tingkat ${level}">
+          <span class="course-card-top"><span class="course-number">${String(level).padStart(2, '0')}</span><span class="course-status">${completed ? 'SELESAI' : 'MULAI'}</span></span>
+          <span class="course-name">Tingkat ${level}</span><span class="course-sub">${sub}</span>
           <span class="mini-track"><span style="width:${percent}%"></span></span>
         </button>`;
       }
       function renderCourses() {
-        const cards = Array.from({ length: 10 }, (_, i) => courseCard(i + 1)).join('');
-        $('homeCourseGrid').innerHTML = cards;
-        $('allCourseGrid').innerHTML = cards;
+        $('allCourseGrid').innerHTML = Array.from({ length: 10 }, (_, i) => courseCard(selectedMaterial, i + 1)).join('');
+        $('coursesTitle').textContent = MATERIALS[selectedMaterial].title;
+        $('coursesDescription').textContent = MATERIALS[selectedMaterial].courseDescription;
+        document.querySelectorAll('[data-material-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.materialTab === selectedMaterial));
       }
       function renderCourseProgress() {
         const list = $('courseProgressList');
-        if (!data.total) {
-          list.innerHTML = `<div class="empty-state"><span class="empty-emoji">🌱</span><strong>Belum ada progres</strong><p>Selesaikan satu kursus untuk melihat hasil latihanmu di sini.</p></div>`;
-          return;
-        }
-        list.innerHTML = Array.from({ length: 10 }, (_, i) => i + 1).map(n => {
-          const best = data.courseBest[n];
-          const done = data.completedCourses.includes(n);
-          return `<div class="progress-row"><div><strong>Kursus ${n} · ${n} + 1 sampai ${n} + 10</strong><small>${done ? 'Sudah diselesaikan' : best ? 'Sudah pernah dicoba' : 'Belum dimulai'}</small></div><span class="score">${best ? `${best.correct}/10 benar` : '—'}</span></div>`;
+        const groups = OPS.map(op => {
+          const rows = Array.from({ length: 10 }, (_, i) => i + 1).map(level => {
+            const best = getCourseBest(op, level);
+            const done = isLessonCompleted(op, level);
+            const total = courseQuestionCount(op, level);
+            const status = done ? 'Selesai' : best ? 'Pernah dicoba' : 'Belum dimulai';
+            return `<div class="progress-row"><div><strong>${MATERIALS[op].title} · Tingkat ${level}</strong><small>${status} · ${total} soal</small></div><span class="score">${best ? `${best.correct}/${best.total || total} benar` : '—'}</span></div>`;
+          }).join('');
+          return `<div class="progress-group"><div class="config-label">${MATERIALS[op].title.toUpperCase()}</div>${rows}</div>`;
         }).join('');
+        list.innerHTML = data.total ? groups : `<div class="empty-state"><strong>Belum ada progres</strong><p>Selesaikan satu materi untuk melihat hasil latihanmu di sini.</p></div>`;
       }
+
       function showView(id) {
         if (session && id !== 'trainingView') stopSession(false);
         document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === id));
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === id));
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      function startCourse(n) {
-        session = { mode: 'course', course: n, index: 0, totalQuestions: 10, correct: 0, wrong: 0, streak: 0, elapsed: 0, startedAt: Date.now(), question: { a: n, b: 1 }, answered: false };
+      function buildCourseQuestions(op, level) {
+        const questions = [];
+        const total = courseQuestionCount(op, level);
+        for (let i = 0; i < total; i++) {
+          let expression, answer;
+          if (op === 'add') { expression = `${level} + ${i + 1}`; answer = level + i + 1; }
+          else if (op === 'subtract') { const minuend = level + i; expression = `${minuend} − ${level}`; answer = i; }
+          else if (op === 'multiply') { expression = `${level} × ${i + 1}`; answer = level * (i + 1); }
+          else if (op === 'divide') { expression = `${level * (i + 1)} ÷ ${level}`; answer = i + 1; }
+          else { const n = (level - 1) * 100 + i + 1; expression = `${n}²`; answer = n * n; }
+          questions.push({ op, expression, answer });
+        }
+        return questions;
+      }
+      function startCourse(op, level) {
+        selectedMaterial = op;
+        session = {
+          mode: 'course', op, level, questions: buildCourseQuestions(op, level), index: 0,
+          correct: 0, wrong: 0, streak: 0, elapsed: 0, responseMsTotal: 0, answered: false,
+          question: null, questionStartedAt: 0
+        };
+        session.question = session.questions[0];
         beginSession();
       }
-      function randomQuestion() {
-        const a = 1 + Math.floor(Math.random() * 10);
-        const b = 1 + Math.floor(Math.random() * 10);
-        return { a, b };
+
+      function readRandomConfig() {
+        const operations = Array.from(document.querySelectorAll('#randomOpsGrid input:checked')).map(input => input.value);
+        if (!operations.length) { showToast('Pilih minimal satu materi untuk memulai.'); return null; }
+        let duration = selectedDuration;
+        if (duration === 'custom') {
+          duration = Number($('customDuration').value);
+          if (!Number.isInteger(duration) || duration < 5 || duration > 3600) {
+            showToast('Durasi custom harus 5 sampai 3.600 detik.'); $('customDuration').focus(); return null;
+          }
+        }
+        const squareMin = Number($('squareMin').value);
+        const squareMax = Number($('squareMax').value);
+        if (operations.includes('square') && (!Number.isInteger(squareMin) || !Number.isInteger(squareMax) || squareMin < 1 || squareMax > 1000 || squareMin > squareMax)) {
+          showToast('Rentang kuadrat harus valid, dari 1 sampai 1.000.'); return null;
+        }
+        return {
+          operations, duration,
+          addMode: $('addMode').value,
+          addDigitsA: Number($('addDigitsA').value), addDigitsB: Number($('addDigitsB').value),
+          addTerms: Number($('addTerms').value), addChainDigits: Number($('addChainDigits').value),
+          subtractDigitsA: Number($('subtractDigitsA').value), subtractDigitsB: Number($('subtractDigitsB').value),
+          multiplyDigitsA: Number($('multiplyDigitsA').value), multiplyDigitsB: Number($('multiplyDigitsB').value),
+          divisionQuotientDigits: Number($('divisionQuotientDigits').value),
+          divisionDivisorDigits: Number($('divisionDivisorDigits').value),
+          squareMin, squareMax
+        };
+      }
+      function randomQuestion(config) {
+        const op = config.operations[randInt(0, config.operations.length - 1)];
+        let expression = '', answer = 0, operands = [];
+        if (op === 'add' && config.addMode === 'chain') {
+          operands = Array.from({ length: config.addTerms }, () => randomByDigits(config.addChainDigits));
+          answer = operands.reduce((sum, value) => sum + value, 0);
+          expression = operands.join(' + ');
+        } else if (op === 'add') {
+          operands = [randomByDigits(config.addDigitsA), randomByDigits(config.addDigitsB)];
+          answer = operands[0] + operands[1]; expression = operands.join(' + ');
+        } else if (op === 'subtract') {
+          let a = randomByDigits(config.subtractDigitsA), b = randomByDigits(config.subtractDigitsB);
+          if (a < b) [a, b] = [b, a];
+          operands = [a, b]; answer = a - b; expression = `${a} − ${b}`;
+        } else if (op === 'multiply') {
+          operands = [randomByDigits(config.multiplyDigitsA), randomByDigits(config.multiplyDigitsB)];
+          answer = operands[0] * operands[1]; expression = operands.join(' × ');
+        } else if (op === 'divide') {
+          const quotient = randomByDigits(config.divisionQuotientDigits);
+          const divisor = randomByDigits(config.divisionDivisorDigits);
+          const dividend = quotient * divisor;
+          operands = [dividend, divisor]; answer = quotient; expression = `${dividend} ÷ ${divisor}`;
+        } else {
+          const n = randInt(config.squareMin, config.squareMax);
+          operands = [n]; answer = n * n; expression = `${n}²`;
+        }
+        return { op, operands, expression, answer };
+      }
+      function getRandomSettingsLabel(config) {
+        const names = config.operations.map(op => MATERIALS[op].title).join(', ');
+        return `${names} · ${config.duration} detik`;
       }
       function startRandom() {
-        session = { mode: 'random', duration: selectedDuration, remaining: selectedDuration, totalQuestions: null, answeredCount: 0, correct: 0, wrong: 0, streak: 0, elapsed: 0, startedAt: Date.now(), question: randomQuestion(), answered: false };
+        const config = readRandomConfig();
+        if (!config) return;
+        session = {
+          mode: 'random', config, duration: config.duration, remaining: config.duration,
+          answeredCount: 0, correct: 0, wrong: 0, streak: 0, elapsed: 0,
+          responseMsTotal: 0, questionStartedAt: 0, question: null, answered: false
+        };
+        session.question = randomQuestion(config);
         beginSession();
       }
       function beginSession() {
         locked = false;
         $('resultPanel').style.display = 'none'; $('activeSession').style.display = 'block';
-        $('trainingModeLabel').innerHTML = session.mode === 'course' ? `MODE KURSUS<strong>Kursus ${session.course}</strong>` : `MODE ACAK CEPAT<strong>Tantangan ${session.duration} detik</strong>`;
-        $('metaProgressLabel').textContent = session.mode === 'course' ? 'SOAL' : 'DIJAWAB';
-        $('metaTimeLabel').textContent = session.mode === 'course' ? 'WAKTU' : 'SISA WAKTU';
+        const isCourse = session.mode === 'course';
+        $('trainingModeLabel').innerHTML = isCourse
+          ? `MODE MATERI<strong>${MATERIALS[session.op].title} · Tingkat ${session.level}</strong>`
+          : `MODE ACAK CEPAT<strong>${session.config.operations.length > 1 ? 'Gabungan materi' : MATERIALS[session.config.operations[0]].title} · ${session.duration} detik</strong>`;
+        $('metaProgressLabel').textContent = isCourse ? 'SOAL' : 'DIJAWAB';
+        $('metaTimeLabel').textContent = isCourse ? 'WAKTU' : 'SISA WAKTU';
         $('feedback').className = 'feedback neutral';
-        $('feedback').textContent = session.mode === 'course' ? 'Pilih satu dari 4 jawaban.' : 'Masukkan angka untuk menjawab.';
-        $('answerInput').value = '';
-        $('answerInput').className = 'answer-input';
-        $('answerWrap').style.display = session.mode === 'course' ? 'none' : 'block';
-        $('choiceGrid').style.display = session.mode === 'course' ? 'grid' : 'none';
-        $('keypad').style.display = session.mode === 'random' && useTouchKeypad ? 'grid' : 'none';
-        $('keyboardHint').style.display = session.mode === 'random' && !useTouchKeypad ? 'block' : 'none';
+        $('feedback').textContent = isCourse ? 'Pilih satu dari 4 jawaban.' : 'Masukkan jawaban dengan keypad atau keyboard.';
+        $('answerInput').value = ''; $('answerInput').className = 'answer-input';
+        $('answerWrap').style.display = isCourse ? 'none' : 'block';
+        $('choiceGrid').style.display = isCourse ? 'grid' : 'none';
+        $('keypad').style.display = !isCourse && useTouchKeypad ? 'grid' : 'none';
+        $('keyboardHint').style.display = !isCourse && !useTouchKeypad ? 'block' : 'none';
         showView('trainingView');
         renderQuestion();
-        clearInterval(tickHandle);
-        tickHandle = setInterval(tick, 1000);
+        clearInterval(tickHandle); tickHandle = setInterval(tick, 1000);
       }
       function renderQuestion() {
         if (!session) return;
-        $('operandA').textContent = session.question.a;
-        $('operandB').textContent = session.question.b;
-        $('metaProgress').textContent = session.mode === 'course' ? `${session.index + 1} / 10` : `${session.answeredCount}`;
-        $('metaTime').textContent = session.mode === 'course' ? fmtTime(session.elapsed) : `${session.remaining}s`;
-        $('metaStreak').textContent = `${session.streak} ⚡`;
-        $('questionKicker').textContent = session.mode === 'course' ? `KURSUS ${session.course} · SOAL ${session.index + 1} DARI 10` : 'PENJUMLAHAN ACAK · 1 SAMPAI 10';
-        $('trainingProgressBar').style.width = session.mode === 'course' ? `${(session.index / 10) * 100}%` : `${(session.remaining / session.duration) * 100}%`;
-        $('answerInput').value = '';
-        $('answerInput').className = 'answer-input';
+        const isCourse = session.mode === 'course';
+        const q = session.question;
+        $('equation').textContent = `${q.expression} = ?`;
+        const total = isCourse ? session.questions.length : null;
+        $('metaProgress').textContent = isCourse ? `${session.index + 1} / ${total}` : `${session.answeredCount}`;
+        $('metaTime').textContent = isCourse ? fmtTime(session.elapsed) : `${session.remaining}s`;
+        $('metaStreak').textContent = `${session.streak}`;
+        $('questionKicker').textContent = isCourse
+          ? `${MATERIALS[session.op].title.toUpperCase()} · TINGKAT ${session.level} · SOAL ${session.index + 1} DARI ${total}`
+          : `${MATERIALS[q.op].title.toUpperCase()} · ACAK CEPAT`;
+        $('trainingProgressBar').style.width = isCourse ? `${(session.index / total) * 100}%` : `${(session.remaining / session.duration) * 100}%`;
+        $('answerInput').value = ''; $('answerInput').className = 'answer-input';
         $('feedback').className = 'feedback neutral';
-        $('answerWrap').style.display = session.mode === 'course' ? 'none' : 'block';
-        $('choiceGrid').style.display = session.mode === 'course' ? 'grid' : 'none';
-        $('keypad').style.display = session.mode === 'random' && useTouchKeypad ? 'grid' : 'none';
-        $('keyboardHint').style.display = session.mode === 'random' && !useTouchKeypad ? 'block' : 'none';
-        if (session.mode === 'course') {
-          renderChoices(session.question.a + session.question.b);
+        $('answerWrap').style.display = isCourse ? 'none' : 'block';
+        $('choiceGrid').style.display = isCourse ? 'grid' : 'none';
+        $('keypad').style.display = !isCourse && useTouchKeypad ? 'grid' : 'none';
+        $('keyboardHint').style.display = !isCourse && !useTouchKeypad ? 'block' : 'none';
+        if (isCourse) {
+          renderChoices(q.answer);
           $('feedback').textContent = 'Pilih satu dari 4 jawaban.';
         } else {
-          const neededDigits = String(session.question.a + session.question.b).length;
+          const neededDigits = String(q.answer).length;
           $('feedback').textContent = `Masukkan ${neededDigits} angka.`;
         }
         session.answered = false;
+        session.questionStartedAt = Date.now();
       }
       function tick() {
         if (!session) return;
@@ -538,59 +1292,60 @@
         }
       }
       function renderChoices(expected) {
-        const nearby = [expected - 2, expected - 1, expected + 1, expected + 2, expected - 3, expected + 3]
-          .filter(value => value >= 2 && value <= 20 && value !== expected);
-        const distractors = [...new Set(nearby)];
-        // Keep four distinct choices, even near the lowest/highest possible sum.
+        const offsets = [-2, -1, 1, 2, -3, 3, -5, 5, -10, 10];
+        const distractors = [];
+        for (const offset of offsets) {
+          const value = expected + offset;
+          if (value >= 0 && value !== expected && !distractors.includes(value)) distractors.push(value);
+          if (distractors.length === 3) break;
+        }
         while (distractors.length < 3) {
-          const candidate = 2 + Math.floor(Math.random() * 19);
+          const candidate = Math.max(0, expected + randInt(-15, 15));
           if (candidate !== expected && !distractors.includes(candidate)) distractors.push(candidate);
         }
-        const choices = [expected, ...distractors.slice(0, 3)];
+        const choices = [expected, ...distractors];
         for (let i = choices.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [choices[i], choices[j]] = [choices[j], choices[i]];
         }
         $('choiceGrid').innerHTML = choices.map(value =>
-          `<button class="choice-btn" type="button" data-choice="${value}">${value}</button>`
+          `<button class="choice-btn" type="button" data-choice="${value}">${fmtNumber(value)}</button>`
         ).join('');
       }
-
       function submitAnswer() {
         if (!session || session.mode !== 'random' || locked || session.answered) return;
         const raw = $('answerInput').value;
-        const expected = session.question.a + session.question.b;
-        const requiredDigits = String(expected).length;
-        // A response is checked only after every digit has been entered.
+        const requiredDigits = String(session.question.answer).length;
         if (!new RegExp(`^\\d{${requiredDigits}}$`).test(raw)) return;
         evaluateAnswer(Number(raw));
       }
-
       function submitChoice(value) {
         if (!session || session.mode !== 'course' || locked || session.answered) return;
         evaluateAnswer(Number(value));
       }
-
       function evaluateAnswer(answer) {
         if (!session || locked || session.answered) return;
-        const expected = session.question.a + session.question.b;
+        const expected = session.question.answer;
         const isCorrect = answer === expected;
-        session.answered = true;
-        locked = true;
+        const responseMs = Math.max(0, Date.now() - session.questionStartedAt);
+        session.answered = true; locked = true;
         data.total++;
+        session.responseMsTotal += responseMs;
+        if (session.mode === 'random') {
+          session.answeredCount++;
+          data.randomAnswerMsTotal += responseMs;
+          data.randomTimedQuestions++;
+        }
         if (isCorrect) {
           data.correct++; session.correct++; session.streak++; data.currentStreak = session.streak;
           data.bestStreak = Math.max(data.bestStreak, session.streak);
           if (session.mode === 'random') $('answerInput').classList.add('correct');
-          $('feedback').className = 'feedback good';
-          $('feedback').textContent = '✓ Benar!';
+          $('feedback').className = 'feedback good'; $('feedback').textContent = 'Benar.';
         } else {
           session.wrong++; session.streak = 0; data.currentStreak = 0;
           if (session.mode === 'random') $('answerInput').classList.add('wrong');
-          $('feedback').className = 'feedback bad';
-          $('feedback').textContent = `Belum tepat · Jawaban: ${expected}`;
+          $('feedback').className = 'feedback bad'; $('feedback').textContent = `Belum tepat · Jawaban: ${fmtNumber(expected)}`;
         }
-
         if (session.mode === 'course') {
           $('choiceGrid').querySelectorAll('.choice-btn').forEach(button => {
             const choiceValue = Number(button.dataset.choice);
@@ -598,147 +1353,172 @@
             if (choiceValue === expected) button.classList.add('correct');
             if (choiceValue === answer && !isCorrect) button.classList.add('wrong');
           });
-        } else {
-          session.answeredCount++;
         }
         saveData(); updateStats();
-
-        // Brief feedback, then move on automatically.
-        setTimeout(() => {
+        advanceHandle = setTimeout(() => {
           if (!session) return;
-          if (session.mode === 'course') {
-            nextCourseQuestion();
-          } else if (session.remaining > 0) {
-            session.question = randomQuestion();
-            locked = false;
+          locked = false;
+          if (session.mode === 'course') nextCourseQuestion();
+          else if (session.remaining > 0) {
+            session.question = randomQuestion(session.config);
             renderQuestion();
           }
-        }, 620);
+        }, 520);
       }
       function nextCourseQuestion() {
         if (!session || session.mode !== 'course') return;
-        locked = false;
         session.index++;
-        if (session.index >= 10) { finishSession(); return; }
-        session.question = { a: session.course, b: session.index + 1 };
+        if (session.index >= session.questions.length) { finishSession(); return; }
+        session.question = session.questions[session.index];
         renderQuestion();
       }
       function finishSession() {
         if (!session) return;
-        clearInterval(tickHandle); tickHandle = null;
+        clearInterval(tickHandle); tickHandle = null; clearTimeout(advanceHandle); advanceHandle = null;
         const ended = session;
         data.sessions++;
-        data.totalSeconds += ended.mode === 'course' ? ended.elapsed : ended.duration;
+        const total = ended.mode === 'course' ? ended.questions.length : ended.answeredCount;
         if (ended.mode === 'course') {
-          const old = data.courseBest[ended.course];
-          if (!old || ended.correct > old.correct || (ended.correct === old.correct && ended.elapsed < old.seconds)) {
-            data.courseBest[ended.course] = { correct: ended.correct, seconds: ended.elapsed };
+          data.totalSeconds += ended.elapsed;
+          const key = lessonKey(ended.op, ended.level);
+          const old = getCourseBest(ended.op, ended.level);
+          const nextBest = { correct: ended.correct, total, seconds: ended.elapsed };
+          if (!old || ended.correct > old.correct || (ended.correct === old.correct && ended.elapsed < old.seconds)) data.courseBests[key] = nextBest;
+          if (!data.completedLessons.includes(key)) data.completedLessons.push(key);
+          if (ended.op === 'add') {
+            data.courseBest[ended.level] = data.courseBests[key];
+            if (!data.completedCourses.includes(ended.level)) data.completedCourses.push(ended.level);
           }
-          if (!data.completedCourses.includes(ended.course)) data.completedCourses.push(ended.course);
         } else {
+          data.totalSeconds += ended.duration;
           data.randomBest = Math.max(data.randomBest, ended.correct);
         }
         saveData(); updateStats();
-        $('activeSession').style.display = 'none';
-        $('resultPanel').style.display = 'block';
-        const total = ended.mode === 'course' ? 10 : ended.answeredCount;
+        $('activeSession').style.display = 'none'; $('resultPanel').style.display = 'block';
         const percent = total ? Math.round((ended.correct / total) * 100) : 0;
-        const title = ended.mode === 'course' ? `Kursus ${ended.course} selesai!` : 'Waktu habis!';
-        const subtitle = ended.mode === 'course' ? 'Satu langkah lagi untuk makin lancar berhitung.' : 'Tantangan selesai. Coba lagi untuk melewati skor terbaikmu.';
-        const timeValue = ended.mode === 'course' ? fmtTime(ended.elapsed) : `${ended.duration}s`;
+        const title = ended.mode === 'course' ? `${MATERIALS[ended.op].title} · Tingkat ${ended.level}` : 'Tantangan selesai';
+        const subtitle = ended.mode === 'course' ? 'Satu bagian materi berhasil diselesaikan.' : 'Hasil latihan acakmu sudah tercatat.';
+        const avg = total ? `${(ended.responseMsTotal / total / 1000).toFixed(2)} dtk` : '—';
+        const detail = ended.mode === 'course'
+          ? `Waktu pengerjaan ${fmtTime(ended.elapsed)} · ${total} soal · Rata-rata ${avg}/soal`
+          : `${total} soal dijawab · Durasi ${ended.duration} detik · Rata-rata ${avg}/soal`;
+        const retryLabel = 'Ulangi latihan';
         $('resultPanel').innerHTML = `<div class="result-card">
-          <div class="result-icon">${percent >= 80 ? '🏆' : '✨'}</div>
+          <div class="result-kicker">RINGKASAN HASIL</div>
           <h2>${title}</h2><p>${subtitle}</p>
           <div class="result-stats">
             <div class="result-stat"><strong>${ended.correct}</strong><span>Benar</span></div>
             <div class="result-stat"><strong>${ended.wrong}</strong><span>Salah</span></div>
             <div class="result-stat"><strong>${percent}%</strong><span>Akurasi</span></div>
+            <div class="result-stat"><strong>${avg}</strong><span>Detik per soal</span></div>
           </div>
-          <p style="margin:0 0 20px;color:var(--muted);font-size:11px">${ended.mode === 'course' ? `Waktu pengerjaan: ${timeValue}` : `Soal dijawab: ${total} · Skor terbaik acak: ${data.randomBest}`}</p>
+          <p style="margin:0 0 20px;color:var(--muted);font-size:11px">${detail}</p>
           <div class="result-actions">
-            <button class="btn btn-primary" id="retryBtn">↻ &nbsp; Coba lagi</button>
-            ${ended.mode === 'course' && ended.course < 10 ? `<button class="btn btn-soft" id="nextCourseBtn">Kursus ${ended.course + 1} →</button>` : ''}
+            <button class="btn btn-primary" id="retryBtn">${retryLabel}</button>
+            ${ended.mode === 'course' && ended.level < 10 ? `<button class="btn btn-soft" id="nextCourseBtn">Tingkat ${ended.level + 1} →</button>` : ''}
             <button class="btn btn-outline" id="resultHomeBtn">Kembali ke beranda</button>
           </div>
         </div>`;
-        $('retryBtn').addEventListener('click', () => ended.mode === 'course' ? startCourse(ended.course) : startRandom());
-        const next = $('nextCourseBtn'); if (next) next.addEventListener('click', () => startCourse(ended.course + 1));
+        $('retryBtn').addEventListener('click', () => ended.mode === 'course' ? startCourse(ended.op, ended.level) : startRandom());
+        const next = $('nextCourseBtn'); if (next) next.addEventListener('click', () => startCourse(ended.op, ended.level + 1));
         $('resultHomeBtn').addEventListener('click', () => { session = null; showView('homeView'); });
-        session = null;
+        session = null; locked = false;
       }
-      function stopSession(shouldSaveTime) {
+      function stopSession() {
         if (!session) return;
-        clearInterval(tickHandle); tickHandle = null;
-        if (shouldSaveTime) { data.totalSeconds += session.elapsed || 0; saveData(); }
+        clearInterval(tickHandle); tickHandle = null; clearTimeout(advanceHandle); advanceHandle = null;
         session = null; locked = false;
       }
       function startDefault() {
-        const unfinished = Array.from({ length: 10 }, (_, i) => i + 1).find(n => !data.completedCourses.includes(n));
-        startCourse(unfinished || 1);
+        const next = Array.from({ length: 10 }, (_, i) => i + 1).find(level => !isLessonCompleted('add', level));
+        startCourse('add', next || 1);
       }
       function resetProgress() {
-        const ok = window.confirm('Yakin ingin menghapus semua progres NUMI di perangkat ini?');
-        if (!ok) return;
-        stopSession(false); data = defaultData(); saveData(); updateStats(); showView('homeView'); showToast('Progres berhasil direset.');
+        if (!window.confirm('Yakin ingin menghapus semua progres NUMI di perangkat ini?')) return;
+        stopSession(); data = defaultData(); saveData(); updateStats(); showView('homeView'); showToast('Progres berhasil direset.');
       }
 
-      // Navigation and course cards
+      function updateRandomSettingsVisibility() {
+        const enabled = new Set(Array.from(document.querySelectorAll('#randomOpsGrid input:checked')).map(input => input.value));
+        $('additionSettings').hidden = !enabled.has('add');
+        $('subtractSettings').hidden = !enabled.has('subtract');
+        $('multiplySettings').hidden = !enabled.has('multiply');
+        $('divisionSettings').hidden = !enabled.has('divide');
+        $('squareSettings').hidden = !enabled.has('square');
+        $('addTwoSettings').hidden = $('addMode').value !== 'two';
+        $('addChainSettings').hidden = $('addMode').value !== 'chain';
+        $('selectedOpsNote').textContent = enabled.size > 1
+          ? `Gabungan aktif: ${enabled.size} materi akan muncul secara acak.`
+          : enabled.size === 1 ? `Mode fokus: ${MATERIALS[Array.from(enabled)[0]].title}.` : 'Pilih minimal satu materi untuk memulai.';
+        $('selectAllOps').textContent = enabled.size === OPS.length ? 'Kosongkan pilihan' : 'Pilih semua';
+      }
+      function setDuration(value) {
+        selectedDuration = value === 'custom' ? 'custom' : Number(value);
+        document.querySelectorAll('.duration-btn').forEach(btn => btn.classList.toggle('active', String(btn.dataset.duration) === String(value)));
+        $('customDurationWrap').hidden = value !== 'custom';
+      }
+
+      // Navigation and material selection
       document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => showView(btn.dataset.view)));
       $('brandHome').addEventListener('click', (e) => { e.preventDefault(); showView('homeView'); });
-      $('allCoursesBtn').addEventListener('click', () => showView('coursesView'));
+      $('allCoursesBtn').addEventListener('click', () => { selectedMaterial = 'add'; renderCourses(); showView('coursesView'); });
       document.addEventListener('click', (e) => {
+        const material = e.target.closest('[data-material]');
+        if (material) { selectedMaterial = material.dataset.material; renderCourses(); showView('coursesView'); return; }
         const card = e.target.closest('[data-course]');
-        if (card) startCourse(Number(card.dataset.course));
+        if (card) startCourse(card.dataset.courseOp, Number(card.dataset.course));
       });
+      document.querySelectorAll('[data-material-tab]').forEach(btn => btn.addEventListener('click', () => {
+        selectedMaterial = btn.dataset.materialTab; renderCourses();
+      }));
       $('continueBtn').addEventListener('click', startDefault);
       $('heroRandomBtn').addEventListener('click', startRandom);
       $('startRandomBtn').addEventListener('click', startRandom);
-      document.querySelectorAll('.duration-btn').forEach(btn => btn.addEventListener('click', () => {
-        selectedDuration = Number(btn.dataset.duration);
-        document.querySelectorAll('.duration-btn').forEach(b => b.classList.toggle('active', b === btn));
-      }));
+      document.querySelectorAll('.duration-btn').forEach(btn => btn.addEventListener('click', () => setDuration(btn.dataset.duration)));
+      document.querySelectorAll('#randomOpsGrid input').forEach(input => input.addEventListener('change', updateRandomSettingsVisibility));
+      $('addMode').addEventListener('change', updateRandomSettingsVisibility);
+      $('selectAllOps').addEventListener('click', () => {
+        const inputs = Array.from(document.querySelectorAll('#randomOpsGrid input'));
+        const allSelected = inputs.every(input => input.checked);
+        inputs.forEach(input => input.checked = !allSelected);
+        updateRandomSettingsVisibility();
+        $('selectAllOps').textContent = allSelected ? 'Pilih semua' : 'Kosongkan pilihan';
+      });
       $('resetBtn').addEventListener('click', resetProgress);
       $('exitTrainingBtn').addEventListener('click', () => {
         if (!session) { showView('homeView'); return; }
-        const confirmExit = window.confirm('Keluar dari latihan ini? Hasil sesi yang belum selesai tidak dihitung sebagai sesi selesai.');
-        if (confirmExit) { stopSession(false); showView('homeView'); }
+        if (window.confirm('Keluar dari latihan ini? Hasil sesi yang belum selesai tidak dihitung sebagai sesi selesai.')) {
+          stopSession(); showView('homeView');
+        }
       });
+
       function appendDigit(digit) {
-        if (!session || session.answered || locked || !/^\d$/.test(String(digit))) return;
-        const expected = session.question.a + session.question.b;
-        const requiredDigits = String(expected).length;
+        if (!session || session.mode !== 'random' || session.answered || locked || !/^\d$/.test(String(digit))) return;
+        const requiredDigits = String(session.question.answer).length;
         const current = $('answerInput').value;
         if (current.length >= requiredDigits) return;
         $('answerInput').value = current + digit;
         if ($('answerInput').value.length === requiredDigits) submitAnswer();
-        else $('feedback').textContent = `Satu angka lagi…`;
+        else $('feedback').textContent = `Masukkan ${requiredDigits - $('answerInput').value.length} angka lagi.`;
       }
-
-      // Desktop/laptop input is captured from the physical keyboard. Touch devices
-      // never focus an editable field, so Android/iPad software keyboards stay hidden.
       document.addEventListener('keydown', (e) => {
         if (!session || session.mode !== 'random' || !$('trainingView').classList.contains('active') || useTouchKeypad) return;
         if (e.altKey || e.ctrlKey || e.metaKey) return;
-        if (/^\d$/.test(e.key)) {
-          e.preventDefault();
-          appendDigit(e.key);
-        } else if (e.key === 'Backspace' && !session.answered && !locked) {
-          e.preventDefault();
-          $('answerInput').value = $('answerInput').value.slice(0, -1);
-          const needed = String(session.question.a + session.question.b).length;
+        if (/^\d$/.test(e.key)) { e.preventDefault(); appendDigit(e.key); }
+        else if (e.key === 'Backspace' && !session.answered && !locked) {
+          e.preventDefault(); $('answerInput').value = $('answerInput').value.slice(0, -1);
+          const needed = String(session.question.answer).length;
           $('feedback').textContent = $('answerInput').value.length ? `Masukkan ${needed - $('answerInput').value.length} angka lagi.` : `Masukkan ${needed} angka.`;
         }
       });
-
       $('keypad').addEventListener('click', (e) => {
-        const key = e.target.closest('[data-key]');
-        if (key) appendDigit(key.dataset.key);
+        const key = e.target.closest('[data-key]'); if (key) appendDigit(key.dataset.key);
       });
       $('choiceGrid').addEventListener('click', (e) => {
-        const choice = e.target.closest('[data-choice]');
-        if (choice) submitChoice(choice.dataset.choice);
+        const choice = e.target.closest('[data-choice]'); if (choice) submitChoice(choice.dataset.choice);
       });
 
+      updateRandomSettingsVisibility();
       updateStats();
     })();
   </script>
