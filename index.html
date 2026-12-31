@@ -744,6 +744,12 @@
     .field-label { display: block; min-width: 0; color: #66736d; font-size: 10px; font-weight: 700; }
     .config-select, .config-input { display: block; width: 100%; min-width: 0; height: 36px; margin-top: 5px; padding: 0 9px; border: 1px solid #d0d9d5; border-radius: 2px; color: var(--text); background: #fff; font-size: 11px; }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+    .range-pair { display: grid; gap: 11px; margin-top: 9px; }
+    .range-group { min-width: 0; }
+    .range-group > strong { display: block; margin-bottom: 5px; color: #53635c; font-size: 10px; font-weight: 800; }
+    .range-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .range-inputs .config-input { margin-top: 4px; }
+    .single-range { margin-top: 8px; }
     .config-help { margin: 8px 0 0; color: #78837e; font-size: 9px; line-height: 1.5; }
     .custom-duration { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; align-items: end; gap: 10px; margin: 0 0 12px; }
     .custom-duration .config-help { margin-bottom: 10px; }
@@ -866,49 +872,83 @@
                   <div class="config-box-title"><strong>Penjumlahan</strong><span>+</span></div>
                   <label class="field-label" for="addMode">Pola soal</label>
                   <select class="config-select" id="addMode"><option value="two">Dua bilangan (A + B)</option><option value="chain">Beruntun (A + B + C …)</option></select>
-                  <div class="field-grid" id="addTwoSettings">
-                    <label class="field-label">Bilangan A<select class="config-select" id="addDigitsA"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
-                    <label class="field-label">Bilangan B<select class="config-select" id="addDigitsB"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
+                  <div id="addTwoSettings">
+                    <div class="range-pair">
+                      <div class="range-group"><strong>Bilangan A</strong><div class="range-inputs">
+                        <label class="field-label">Dari<input class="config-input" id="addMinA" type="number" min="0" max="9999" value="1" inputmode="numeric"></label>
+                        <label class="field-label">Sampai<input class="config-input" id="addMaxA" type="number" min="0" max="9999" value="10" inputmode="numeric"></label>
+                      </div></div>
+                      <div class="range-group"><strong>Bilangan B</strong><div class="range-inputs">
+                        <label class="field-label">Dari<input class="config-input" id="addMinB" type="number" min="0" max="9999" value="1" inputmode="numeric"></label>
+                        <label class="field-label">Sampai<input class="config-input" id="addMaxB" type="number" min="0" max="9999" value="10" inputmode="numeric"></label>
+                      </div></div>
+                    </div>
                   </div>
-                  <div class="field-grid" id="addChainSettings" hidden>
-                    <label class="field-label">Jumlah bilangan<select class="config-select" id="addTerms"><option value="3">3 bilangan</option><option value="4">4 bilangan</option><option value="5">5 bilangan</option><option value="6" selected>6 bilangan</option><option value="7">7 bilangan</option><option value="8">8 bilangan</option><option value="9">9 bilangan</option><option value="10">10 bilangan</option></select></label>
-                    <label class="field-label">Digit tiap bilangan<select class="config-select" id="addChainDigits"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option></select></label>
+                  <div id="addChainSettings" hidden>
+                    <div class="field-grid">
+                      <label class="field-label">Jumlah bilangan<select class="config-select" id="addTerms"><option value="3">3 bilangan</option><option value="4">4 bilangan</option><option value="5">5 bilangan</option><option value="6" selected>6 bilangan</option><option value="7">7 bilangan</option><option value="8">8 bilangan</option><option value="9">9 bilangan</option><option value="10">10 bilangan</option></select></label>
+                      <span class="field-label">Rentang berlaku untuk setiap bilangan</span>
+                    </div>
+                    <div class="range-inputs single-range">
+                      <label class="field-label">Dari<input class="config-input" id="addChainMin" type="number" min="0" max="9999" value="1" inputmode="numeric"></label>
+                      <label class="field-label">Sampai<input class="config-input" id="addChainMax" type="number" min="0" max="9999" value="10" inputmode="numeric"></label>
+                    </div>
                   </div>
+                  <p class="config-help">Atur angka minimum dan maksimum. Contoh: A dari 1 sampai 1 membuat A selalu bernilai 1.</p>
                 </section>
 
                 <section class="config-box" id="subtractSettings">
                   <div class="config-box-title"><strong>Pengurangan</strong><span>−</span></div>
-                  <div class="field-grid">
-                    <label class="field-label">Bilangan A<select class="config-select" id="subtractDigitsA"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
-                    <label class="field-label">Bilangan B<select class="config-select" id="subtractDigitsB"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
+                  <div class="range-pair">
+                    <div class="range-group"><strong>Bilangan A</strong><div class="range-inputs">
+                      <label class="field-label">Dari<input class="config-input" id="subtractMinA" type="number" min="0" max="9999" value="1" inputmode="numeric"></label>
+                      <label class="field-label">Sampai<input class="config-input" id="subtractMaxA" type="number" min="0" max="9999" value="10" inputmode="numeric"></label>
+                    </div></div>
+                    <div class="range-group"><strong>Bilangan B</strong><div class="range-inputs">
+                      <label class="field-label">Dari<input class="config-input" id="subtractMinB" type="number" min="0" max="9999" value="1" inputmode="numeric"></label>
+                      <label class="field-label">Sampai<input class="config-input" id="subtractMaxB" type="number" min="0" max="9999" value="10" inputmode="numeric"></label>
+                    </div></div>
                   </div>
-                  <p class="config-help">Hasil tidak negatif. Urutan A dan B disesuaikan bila perlu.</p>
+                  <p class="config-help">Hasil tidak negatif, jadi A selalu lebih besar atau sama dengan B. Jika rentang A dan B tidak memungkinkan, NUMI akan meminta rentangnya diperbaiki. Contoh: A 1–10 dan B 1–6.</p>
                 </section>
 
                 <section class="config-box" id="multiplySettings">
                   <div class="config-box-title"><strong>Perkalian</strong><span>×</span></div>
-                  <div class="field-grid">
-                    <label class="field-label">Bilangan A<select class="config-select" id="multiplyDigitsA"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
-                    <label class="field-label">Bilangan B<select class="config-select" id="multiplyDigitsB"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option><option value="4">4 digit</option></select></label>
+                  <div class="range-pair">
+                    <div class="range-group"><strong>Bilangan A</strong><div class="range-inputs">
+                      <label class="field-label">Dari<input class="config-input" id="multiplyMinA" type="number" min="0" max="9999" value="1" inputmode="numeric"></label>
+                      <label class="field-label">Sampai<input class="config-input" id="multiplyMaxA" type="number" min="0" max="9999" value="10" inputmode="numeric"></label>
+                    </div></div>
+                    <div class="range-group"><strong>Bilangan B</strong><div class="range-inputs">
+                      <label class="field-label">Dari<input class="config-input" id="multiplyMinB" type="number" min="0" max="9999" value="1" inputmode="numeric"></label>
+                      <label class="field-label">Sampai<input class="config-input" id="multiplyMaxB" type="number" min="0" max="9999" value="10" inputmode="numeric"></label>
+                    </div></div>
                   </div>
+                  <p class="config-help">Contoh tabel perkalian 1–6: atur A dari 1 sampai 1, B dari 1 sampai 6.</p>
                 </section>
 
                 <section class="config-box" id="divisionSettings">
                   <div class="config-box-title"><strong>Pembagian</strong><span>÷</span></div>
-                  <div class="field-grid">
-                    <label class="field-label">Digit hasil<select class="config-select" id="divisionQuotientDigits"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option></select></label>
-                    <label class="field-label">Digit pembagi<select class="config-select" id="divisionDivisorDigits"><option value="1">1 digit</option><option value="2">2 digit</option><option value="3">3 digit</option></select></label>
+                  <div class="range-pair">
+                    <div class="range-group"><strong>Bilangan yang dibagi (A)</strong><div class="range-inputs">
+                      <label class="field-label">Dari<input class="config-input" id="divideMinA" type="number" min="1" max="9999" value="1" inputmode="numeric"></label>
+                      <label class="field-label">Sampai<input class="config-input" id="divideMaxA" type="number" min="1" max="9999" value="10" inputmode="numeric"></label>
+                    </div></div>
+                    <div class="range-group"><strong>Pembagi (B)</strong><div class="range-inputs">
+                      <label class="field-label">Dari<input class="config-input" id="divideMinB" type="number" min="1" max="9999" value="1" inputmode="numeric"></label>
+                      <label class="field-label">Sampai<input class="config-input" id="divideMaxB" type="number" min="1" max="9999" value="10" inputmode="numeric"></label>
+                    </div></div>
                   </div>
-                  <p class="config-help">Soal dibuat dengan hasil pembagian bilangan bulat, tanpa sisa.</p>
+                  <p class="config-help">A adalah bilangan yang dibagi dan B adalah pembagi. Hanya pasangan dalam kedua rentang yang menghasilkan pembagian bulat tanpa sisa yang akan dipakai. B tidak boleh 0.</p>
                 </section>
 
                 <section class="config-box" id="squareSettings">
                   <div class="config-box-title"><strong>Kuadrat</strong><span>²</span></div>
-                  <div class="field-grid">
-                    <label class="field-label">Mulai dari<input class="config-input" id="squareMin" type="number" min="1" max="1000" value="1" inputmode="numeric"></label>
+                  <div class="range-inputs">
+                    <label class="field-label">Dari<input class="config-input" id="squareMin" type="number" min="1" max="1000" value="1" inputmode="numeric"></label>
                     <label class="field-label">Sampai<input class="config-input" id="squareMax" type="number" min="1" max="1000" value="1000" inputmode="numeric"></label>
                   </div>
-                  <p class="config-help">Bilangan yang dikuadratkan dapat diatur dari 1 sampai 1.000.</p>
+                  <p class="config-help">Pilih bilangan yang dikuadratkan, dari 1 sampai 1.000.</p>
                 </section>
               </div>
 
@@ -1030,8 +1070,6 @@
       };
       const fmtNumber = (value) => Number(value).toLocaleString('id-ID');
       const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-      const digitRange = (digits) => digits === 1 ? [1, 9] : [10 ** (digits - 1), (10 ** digits) - 1];
-      const randomByDigits = (digits) => { const [min, max] = digitRange(Number(digits)); return randInt(min, max); };
 
       function loadData() {
         try {
@@ -1160,6 +1198,32 @@
         beginSession();
       }
 
+      function readRange(minId, maxId, allowZero = true, upperLimit = 9999, label = 'bilangan') {
+        const minText = $(minId).value.trim();
+        const maxText = $(maxId).value.trim();
+        const min = Number(minText), max = Number(maxText);
+        const lowerLimit = allowZero ? 0 : 1;
+        if (minText === '' || maxText === '' || !Number.isInteger(min) || !Number.isInteger(max) || min < lowerLimit || max > upperLimit || min > max) {
+          showToast(`Rentang ${label} tidak valid. Periksa batas minimum dan maksimum.`);
+          $(minId).focus();
+          return null;
+        }
+        return { min, max };
+      }
+      function buildDivisionBuckets(dividendRange, divisorRange) {
+        const buckets = [];
+        let totalPairs = 0;
+        for (let divisor = divisorRange.min; divisor <= divisorRange.max; divisor++) {
+          const quotientMin = Math.max(1, Math.ceil(dividendRange.min / divisor));
+          const quotientMax = Math.floor(dividendRange.max / divisor);
+          const count = quotientMax - quotientMin + 1;
+          if (count > 0) {
+            totalPairs += count;
+            buckets.push({ divisor, quotientMin, count, cumulative: totalPairs });
+          }
+        }
+        return { buckets, totalPairs };
+      }
       function readRandomConfig() {
         const operations = Array.from(document.querySelectorAll('#randomOpsGrid input:checked')).map(input => input.value);
         if (!operations.length) { showToast('Pilih minimal satu materi untuk memulai.'); return null; }
@@ -1170,50 +1234,136 @@
             showToast('Durasi custom harus 5 sampai 3.600 detik.'); $('customDuration').focus(); return null;
           }
         }
-        const squareMin = Number($('squareMin').value);
-        const squareMax = Number($('squareMax').value);
-        if (operations.includes('square') && (!Number.isInteger(squareMin) || !Number.isInteger(squareMax) || squareMin < 1 || squareMax > 1000 || squareMin > squareMax)) {
-          showToast('Rentang kuadrat harus valid, dari 1 sampai 1.000.'); return null;
+
+        const config = { operations, duration, addMode: $('addMode').value, addTerms: Number($('addTerms').value) };
+        const read = (minId, maxId, allowZero = true, upperLimit = 9999, label = 'bilangan') => readRange(minId, maxId, allowZero, upperLimit, label);
+        if (operations.includes('add')) {
+          if (config.addMode === 'chain') {
+            const range = read('addChainMin', 'addChainMax', true, 9999, 'penjumlahan beruntun'); if (!range) return null;
+            config.addChainRange = range;
+          } else {
+            config.addRangeA = read('addMinA', 'addMaxA', true, 9999, 'penjumlahan bilangan A');
+            config.addRangeB = read('addMinB', 'addMaxB', true, 9999, 'penjumlahan bilangan B');
+            if (!config.addRangeA || !config.addRangeB) return null;
+          }
         }
-        return {
-          operations, duration,
-          addMode: $('addMode').value,
-          addDigitsA: Number($('addDigitsA').value), addDigitsB: Number($('addDigitsB').value),
-          addTerms: Number($('addTerms').value), addChainDigits: Number($('addChainDigits').value),
-          subtractDigitsA: Number($('subtractDigitsA').value), subtractDigitsB: Number($('subtractDigitsB').value),
-          multiplyDigitsA: Number($('multiplyDigitsA').value), multiplyDigitsB: Number($('multiplyDigitsB').value),
-          divisionQuotientDigits: Number($('divisionQuotientDigits').value),
-          divisionDivisorDigits: Number($('divisionDivisorDigits').value),
-          squareMin, squareMax
-        };
+        if (operations.includes('subtract')) {
+          config.subtractRangeA = read('subtractMinA', 'subtractMaxA', true, 9999, 'pengurangan bilangan A');
+          config.subtractRangeB = read('subtractMinB', 'subtractMaxB', true, 9999, 'pengurangan bilangan B');
+          if (!config.subtractRangeA || !config.subtractRangeB) return null;
+          if (config.subtractRangeA.max < config.subtractRangeB.min) {
+            showToast('Rentang pengurangan tidak memungkinkan hasil nol atau positif. Naikkan batas maksimum A atau turunkan batas minimum B.');
+            $('subtractMaxA').focus(); return null;
+          }
+        }
+        if (operations.includes('multiply')) {
+          config.multiplyRangeA = read('multiplyMinA', 'multiplyMaxA', true, 9999, 'perkalian bilangan A');
+          config.multiplyRangeB = read('multiplyMinB', 'multiplyMaxB', true, 9999, 'perkalian bilangan B');
+          if (!config.multiplyRangeA || !config.multiplyRangeB) return null;
+        }
+        if (operations.includes('divide')) {
+          config.divideRangeA = read('divideMinA', 'divideMaxA', false, 9999, 'pembagian bilangan yang dibagi');
+          config.divideRangeB = read('divideMinB', 'divideMaxB', false, 9999, 'pembagian pembagi');
+          if (!config.divideRangeA || !config.divideRangeB) return null;
+          config.divisionPairs = buildDivisionBuckets(config.divideRangeA, config.divideRangeB);
+          if (!config.divisionPairs.totalPairs) {
+            showToast('Tidak ada pasangan pembagian yang habis dibagi dalam rentang tersebut. Coba perluas salah satu rentang.');
+            $('divideMinA').focus(); return null;
+          }
+        }
+        if (operations.includes('square')) {
+          config.squareRange = read('squareMin', 'squareMax', false, 1000, 'kuadrat');
+          if (!config.squareRange) return null;
+        }
+        return config;
       }
-      function randomQuestion(config) {
-        const op = config.operations[randInt(0, config.operations.length - 1)];
-        let expression = '', answer = 0, operands = [];
-        if (op === 'add' && config.addMode === 'chain') {
-          operands = Array.from({ length: config.addTerms }, () => randomByDigits(config.addChainDigits));
-          answer = operands.reduce((sum, value) => sum + value, 0);
-          expression = operands.join(' + ');
-        } else if (op === 'add') {
-          operands = [randomByDigits(config.addDigitsA), randomByDigits(config.addDigitsB)];
-          answer = operands[0] + operands[1]; expression = operands.join(' + ');
-        } else if (op === 'subtract') {
-          let a = randomByDigits(config.subtractDigitsA), b = randomByDigits(config.subtractDigitsB);
-          if (a < b) [a, b] = [b, a];
-          operands = [a, b]; answer = a - b; expression = `${a} − ${b}`;
-        } else if (op === 'multiply') {
-          operands = [randomByDigits(config.multiplyDigitsA), randomByDigits(config.multiplyDigitsB)];
-          answer = operands[0] * operands[1]; expression = operands.join(' × ');
-        } else if (op === 'divide') {
-          const quotient = randomByDigits(config.divisionQuotientDigits);
-          const divisor = randomByDigits(config.divisionDivisorDigits);
-          const dividend = quotient * divisor;
-          operands = [dividend, divisor]; answer = quotient; expression = `${dividend} ÷ ${divisor}`;
-        } else {
-          const n = randInt(config.squareMin, config.squareMax);
-          operands = [n]; answer = n * n; expression = `${n}²`;
+      function randomDivisionPair(config) {
+        const pick = randInt(1, config.divisionPairs.totalPairs);
+        let low = 0, high = config.divisionPairs.buckets.length - 1;
+        while (low < high) {
+          const mid = Math.floor((low + high) / 2);
+          if (config.divisionPairs.buckets[mid].cumulative < pick) low = mid + 1;
+          else high = mid;
         }
-        return { op, operands, expression, answer };
+        const bucket = config.divisionPairs.buckets[low];
+        const previousCumulative = bucket.cumulative - bucket.count;
+        const quotient = bucket.quotientMin + (pick - previousCumulative - 1);
+        return { dividend: quotient * bucket.divisor, divisor: bucket.divisor, quotient };
+      }
+      function isSameQuestion(a, b) {
+        return !!a && !!b && a.op === b.op && a.expression === b.expression;
+      }
+      function isOneStepSequence(previous, next) {
+        if (!previous || !next || previous.op !== next.op || isSameQuestion(previous, next)) return false;
+        const before = previous.operands || [];
+        const after = next.operands || [];
+        if (before.length !== after.length || before.length === 0) return false;
+
+        if (next.op === 'square') return Math.abs(after[0] - before[0]) === 1;
+
+        // Untuk pembagian, kenaikan hasil satu langkah dengan pembagi yang sama
+        // juga dianggap pola berurutan (mis. 12 ÷ 3, 15 ÷ 3, 18 ÷ 3).
+        if (next.op === 'divide' && before[1] === after[1]) {
+          return Math.abs(after[0] - before[0]) === before[1];
+        }
+
+        const changed = [];
+        for (let i = 0; i < before.length; i++) {
+          if (before[i] !== after[i]) changed.push(i);
+        }
+        // Jangan melarang soal identik; hanya cegah satu operand bergerak +1/-1
+        // sementara operand lain tetap, atau seluruh rantai bergeser satu langkah.
+        if (changed.length === 1) {
+          const i = changed[0];
+          return Math.abs(after[i] - before[i]) === 1;
+        }
+        if (before.length > 2 && changed.length === before.length) {
+          const delta = after[0] - before[0];
+          return Math.abs(delta) === 1 && before.every((value, i) => after[i] - value === delta);
+        }
+        return false;
+      }
+      function randomQuestion(config, previousQuestion = null) {
+        // Tiap soal dibuat dari rentang konfigurasi, bukan dihitung naik berurutan.
+        // Jika hasil acak kebetulan meneruskan pola satu langkah dari soal sebelumnya,
+        // acak ulang. Pengulangan soal yang benar-benar sama tetap diperbolehkan.
+        let candidate = null;
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const op = config.operations[randInt(0, config.operations.length - 1)];
+          let expression = '', answer = 0, operands = [];
+          if (op === 'add' && config.addMode === 'chain') {
+            const range = config.addChainRange;
+            operands = Array.from({ length: config.addTerms }, () => randInt(range.min, range.max));
+            answer = operands.reduce((sum, value) => sum + value, 0);
+            expression = operands.join(' + ');
+          } else if (op === 'add') {
+            const a = randInt(config.addRangeA.min, config.addRangeA.max);
+            const b = randInt(config.addRangeB.min, config.addRangeB.max);
+            operands = [a, b]; answer = a + b; expression = operands.join(' + ');
+          } else if (op === 'subtract') {
+            const rangeA = config.subtractRangeA, rangeB = config.subtractRangeB;
+            const minA = Math.max(rangeA.min, rangeB.min);
+            const a = randInt(minA, rangeA.max);
+            const b = randInt(rangeB.min, Math.min(rangeB.max, a));
+            operands = [a, b]; answer = a - b; expression = `${a} − ${b}`;
+          } else if (op === 'multiply') {
+            const a = randInt(config.multiplyRangeA.min, config.multiplyRangeA.max);
+            const b = randInt(config.multiplyRangeB.min, config.multiplyRangeB.max);
+            operands = [a, b]; answer = a * b; expression = operands.join(' × ');
+          } else if (op === 'divide') {
+            const pair = randomDivisionPair(config);
+            operands = [pair.dividend, pair.divisor]; answer = pair.quotient;
+            expression = `${pair.dividend} ÷ ${pair.divisor}`;
+          } else {
+            const n = randInt(config.squareRange.min, config.squareRange.max);
+            operands = [n]; answer = n * n; expression = `${n}²`;
+          }
+          candidate = { op, operands, expression, answer };
+          if (!isOneStepSequence(previousQuestion, candidate)) return candidate;
+        }
+        // Pada rentang sangat sempit, semua opsi mungkin terlihat berurutan.
+        // Tetap keluarkan soal acak daripada mengunci sesi atau mengubah rentang user.
+        return candidate;
       }
       function getRandomSettingsLabel(config) {
         const names = config.operations.map(op => MATERIALS[op].title).join(', ');
@@ -1360,7 +1510,7 @@
           locked = false;
           if (session.mode === 'course') nextCourseQuestion();
           else if (session.remaining > 0) {
-            session.question = randomQuestion(session.config);
+            session.question = randomQuestion(session.config, session.question);
             renderQuestion();
           }
         }, 520);
